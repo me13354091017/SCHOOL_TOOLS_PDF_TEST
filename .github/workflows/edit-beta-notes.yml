@@ -1,0 +1,40 @@
+name: Edit beta notes
+# 一次性：补全 beta.1 发布说明，然后删除本工作流。
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/edit-beta-notes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cat > /tmp/notes.md <<'EOF'
+          # SCHOOL_TOOLS_PDF 1.1.0-beta.1
+
+          ## 新增功能与优化
+
+          - 【应用更新】测试版构建标签统一改为 `beta.N`，测试仓库默认 `beta.1`；正式版仍只在主仓库发布。
+          - 【应用更新】更新包优先下载到应用目录的 `Updates` 文件夹；应用目录不可写时自动回退到用户数据目录 `Updates`。
+
+          ## Bug 修复
+
+          - 无。本测试版只验证测试版命名与更新包下载位置，不包含新的 PDF 功能。
+          EOF
+          gh release edit v1.1.0-beta.1 --repo "$GITHUB_REPOSITORY" --notes-file /tmp/notes.md
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git rm .github/workflows/edit-beta-notes.yml
+          git commit -m 'docs: 补充 beta.1 发布说明'
+          git push
