@@ -1,0 +1,99 @@
+name: publish-once-uink
+# 一次性发布：侧车 .uink 改造 → 1.1.1-beta.3（发布后删除本文件）
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-once-uink.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout source
+        shell: bash
+        run: |
+          set -e
+          git init source
+          cd source
+          git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
+          git fetch --depth 1 origin main
+          git checkout --detach FETCH_HEAD
+
+      - name: Download OCR font and models
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Fonts' | Out-Null
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Ocr' | Out-Null
+          $font = 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf'
+          Invoke-WebRequest -Uri 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf' -OutFile $font -UseBasicParsing
+          if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw '字体哈希不匹配' }
+          $models = @{
+            'eng.traineddata' = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'
+            'chi_sim.traineddata' = 'a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730'
+          }
+          foreach ($name in $models.Keys) {
+            $dest = "SCHOOL_PDF/Resources/Ocr/$name"
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -OutFile $dest -UseBasicParsing
+            if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$name]) { throw "$name 哈希不匹配" }
+          }
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish win-x64 (self-contained)
+        working-directory: source
+        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=1.1.1 -p:InformationalVersion=1.1.1-beta.3
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Compile installer
+        working-directory: source
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArch=x64 /DUseEnglishOnly=1 /DMyAppVersion=1.1.1 /DMyBuildLabel=-beta.3 SCHOOL_PDF\installer.iss'
+
+      - name: Publish Pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = 'v1.1.1-beta.3'
+          $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
+          if (-not (Test-Path $asset)) { throw "安装包不存在：$asset" }
+          $notes = @'
+# Beta 测试版 v1.1.1-beta.3
+
+本版把墨迹侧车从 SQLite .db 换成 .uink 单文件，并补了一套可重复运行的自动化自检（52 项）。
+
+## 新增功能与优化
+- 【墨迹侧车】侧车改为与 PDF 同名同目录的 .uink（讲义.pdf → 讲义.pdf.uink），可以随 PDF 一起拷走；目录不可写（只读共享盘/U 盘）时自动回退到数据目录。
+- 【墨迹侧车】文件本身是标准 UInk 1.0 流，别的 UInk 软件能看到墨迹；本程序另存精确 ISF 与视图状态，重开像素级还原（逐点压感、荧光笔透明度）。
+- 【墨迹侧车】写入改为按页缓存 + 后台合并：静置 700ms 落盘、最长 4s 一次，整份原子替换，写到一半断电也不会毁掉旧版。
+- 【墨迹侧车】文档改名或复制后，按内容哈希把旧侧车认回来并改名；已测同目录改名场景。
+- 【墨迹侧车】首次打开自动迁移旧版 .db（改名为 *.db.migrated 留底），不会丢已有批注。
+- 【墨迹侧车】编码后释放重复的 ISF 副本，长文档内存占用减半；页面尺寸/页数在打开文档时回填到文件头。
+- 【自检】新增 --self-test-store，覆盖保存/重开逐项比对、槽位增删位移、损坏容错、外部同名 .uink 不覆盖、旧库迁移、指纹稳定、过期清理、50 页性能、改名认回。
+
+## Bug 修复
+- 【启动】修复自检模式设置 StartupUri 为空时的 ArgumentNullException；主窗口改由启动流程显式创建。
+- 【墨迹侧车】修复 UInk 扩展块键数写少一个导致整份侧车解析为空的问题。
+- 【墨迹侧车】修复迁移旧库时 SQLite 连接池占用文件、.db 改名失败的问题。
+
+---
+- 应用版本：1.1.1
+- 测试构建：beta.3
+- 源码：me13354091017/SCHOOL_TOOLS_PDF@main
+- 安装包：SCHOOL_TOOLS_PDF_x64_setup.exe
+'@
+          $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
+          $notes | Set-Content -Path $notesFile -Encoding UTF8
+          gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
+          if ($LASTEXITCODE -eq 0) { Start-Sleep -Seconds 2 }
+          gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "Beta 测试版 $tag" --notes-file $notesFile --prerelease
