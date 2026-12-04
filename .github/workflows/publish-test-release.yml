@@ -49,7 +49,7 @@ jobs:
       - name: Checkout source
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
         run: |
           set -e
           git init source
@@ -61,7 +61,7 @@ jobs:
       - name: Validate build label
         shell: bash
         env:
-          BUILD_LABEL: ${{ inputs.build_label }}
+          BUILD_LABEL: ${{ inputs.build_label || 'beta.1' }}
         run: |
           set -e
           if [[ ! "$BUILD_LABEL" =~ ^beta\.[1-9][0-9]*$ ]]; then
@@ -109,7 +109,7 @@ jobs:
 
       - name: Publish win-x64 (self-contained)
         working-directory: source
-        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=${{ inputs.app_version }} -p:InformationalVersion=${{ inputs.app_version }}-${{ inputs.build_label }}
+        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=${{ inputs.app_version || '1.1.0' }} -p:InformationalVersion=${{ inputs.app_version || '1.1.0' }}-${{ inputs.build_label || 'beta.1' }}
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -122,11 +122,11 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APP_VERSION: ${{ inputs.app_version }}
-          BUILD_LABEL: ${{ inputs.build_label }}
-          SOURCE_REF: ${{ inputs.source_ref }}
-          RELEASE_TITLE: ${{ inputs.title }}
-          RELEASE_NOTES: ${{ inputs.notes }}
+          APP_VERSION: ${{ inputs.app_version || '1.1.0' }}
+          BUILD_LABEL: ${{ inputs.build_label || 'beta.1' }}
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
+          RELEASE_TITLE: ${{ inputs.title || 'Beta 测试版' }}
+          RELEASE_NOTES: ${{ inputs.notes || '更新器测试：更新包优先下载到应用目录；测试版标签统一使用 beta.N。' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $tag = "v$env:APP_VERSION-$env:BUILD_LABEL"
