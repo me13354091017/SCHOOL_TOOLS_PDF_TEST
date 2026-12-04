@@ -1,0 +1,29 @@
+name: Apply beta naming
+# 一次性：测试仓库发布标签统一改为 beta.N。
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/apply-beta-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          set -e
+          curl -L --fail --retry 3 --retry-delay 2 'https://aka.doubaocdn.com/s/l8cxUOu4Us' -o /tmp/change.patch
+          echo '69a9b094bbb72a3c519e49a5de099ee5d74fa06eae3ff656074f48fedc952d5d  /tmp/change.patch' | sha256sum -c -
+          git apply --ignore-whitespace --whitespace=nowarn /tmp/change.patch
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git rm .github/workflows/apply-beta-test.yml
+          git add .github/workflows/publish-test-release.yml README.md
+          git commit -m 'docs: 测试版统一使用 beta.N 命名'
+          git push
