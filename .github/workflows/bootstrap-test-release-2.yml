@@ -1,0 +1,41 @@
+name: Bootstrap second test release
+# 一次性：触发 1.1.0-test.2（含测试通道修复），然后删除本工作流。
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bootstrap-test-release-2.yml'
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dispatch test build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh workflow run publish-test-release.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            -f app_version=1.1.0 \
+            -f build_label=test.2 \
+            -f source_ref=main \
+            -f title='1.1.0 测试版（KillerPDF 转换与 OCR）' \
+            -f notes='test.2：在 test.1 基础上修正测试通道待装标记，保证同一 1.1.0 的后续测试构建能被正确识别。测试内容：OCR 与校对、可搜索 PDF、Office/网页/文本/图片导出、表格检查、Word/Excel 回转 PDF。' \
+            -f patch_url='https://aka.doubaocdn.com/s/tVAlNwTyLR' \
+            -f patch_sha256='57c3c48ca1a718cb8fa9b3510dfbc1ea222497d2d57e526e584c0d2bd349a164'
+          sleep 5
+          gh run list --repo "$GITHUB_REPOSITORY" --workflow publish-test-release.yml --limit 3
+      - name: Remove bootstrap workflow
+        run: |
+          set -e
+          git config user.name 'school-tools-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git rm .github/workflows/bootstrap-test-release-2.yml
+          git commit -m 'ci: test.2 已触发，移除引导工作流'
+          git push
