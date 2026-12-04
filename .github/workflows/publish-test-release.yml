@@ -89,7 +89,7 @@ jobs:
 
       - name: Publish win-x64 (self-contained)
         working-directory: source
-        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=${{ inputs.app_version }}
+        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=${{ inputs.app_version }} -p:InformationalVersion=${{ inputs.app_version }}-${{ inputs.build_label }}
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
