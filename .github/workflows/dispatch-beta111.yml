@@ -19,9 +19,5 @@ jobs:
             -f app_version=1.1.1 \
             -f build_label=beta.1 \
             -f source_ref=main \
-            -f title='Beta 测试版' \
-            -f notes='【版本】测试版版本号改为正式版 +0.0.1，本版为 1.1.1-beta.1。
-
-【安装器】固定安装到当前用户 Programs 目录，覆盖安装不再沿用旧的 Doubao\\stp-test-* 目录。
-
-【应用更新】更新包优先下载到当前用户安装目录 Updates。'
+            -f title="Beta 测试版" \
+            -f notes="测试版版本号改为正式版 +0.0.1（本版 1.1.1-beta.1）；安装器固定装到当前用户 Programs 目录，不再沿用旧的 Doubao 测试目录；更新包优先下载到安装目录 Updates。"
