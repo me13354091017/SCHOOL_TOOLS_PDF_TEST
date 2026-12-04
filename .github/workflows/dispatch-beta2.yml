@@ -1,0 +1,25 @@
+name: Dispatch beta2
+# 一次性工作流：触发 publish-test-release.yml（1.1.1-beta.2），触发后即删。
+on:
+  push:
+    paths:
+      - '.github/workflows/dispatch-beta2.yml'
+permissions:
+  actions: write
+  contents: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh workflow run publish-test-release.yml \
+            --repo me13354091017/SCHOOL_TOOLS_PDF_TEST \
+            -f app_version=1.1.1 \
+            -f build_label=beta.2 \
+            -f source_ref=main \
+            -f title="Beta 测试版" \
+            -f notes="新增功能与优化：【界面】文件菜单把另存为 PDF / Word / UInk 与转换导出合并为「另存为」二级菜单，字号缩小，菜单更短；【设置】浮动栏大小滑杆扩到 40%~200%，改完即时生效；【性能】保存时先顶起正在保存的加载页再栅格化墨迹、墨迹层改原地处理不再整页拷贝、关闭文档立即释放备用像素缓冲、书写路径每帧不再新建点集合、发布改为预编译（安装包略大）。Bug 修复：长文档保存时界面像卡死、看不到进度。"
