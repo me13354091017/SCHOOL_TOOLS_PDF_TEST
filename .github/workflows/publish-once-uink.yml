@@ -11,7 +11,7 @@ permissions:
 jobs:
   publish:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - name: Checkout source
         shell: bash
@@ -32,7 +32,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Ocr' | Out-Null
           $font = 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf'
           Invoke-WebRequest -Uri 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf' -OutFile $font -UseBasicParsing
-          if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw '字体哈希不匹配' }
+          if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw 'font hash mismatch' }
           $models = @{
             'eng.traineddata' = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'
             'chi_sim.traineddata' = 'a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730'
@@ -40,7 +40,7 @@ jobs:
           foreach ($name in $models.Keys) {
             $dest = "SCHOOL_PDF/Resources/Ocr/$name"
             Invoke-WebRequest -Uri "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -OutFile $dest -UseBasicParsing
-            if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$name]) { throw "$name 哈希不匹配" }
+            if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$name]) { throw "$name hash mismatch" }
           }
 
       - uses: actions/setup-dotnet@v4
@@ -66,34 +66,11 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $tag = 'v1.1.1-beta.3'
           $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
-          if (-not (Test-Path $asset)) { throw "安装包不存在：$asset" }
-          $notes = @'
-# Beta 测试版 v1.1.1-beta.3
-
-本版把墨迹侧车从 SQLite .db 换成 .uink 单文件，并补了一套可重复运行的自动化自检（52 项）。
-
-## 新增功能与优化
-- 【墨迹侧车】侧车改为与 PDF 同名同目录的 .uink（讲义.pdf → 讲义.pdf.uink），可以随 PDF 一起拷走；目录不可写（只读共享盘/U 盘）时自动回退到数据目录。
-- 【墨迹侧车】文件本身是标准 UInk 1.0 流，别的 UInk 软件能看到墨迹；本程序另存精确 ISF 与视图状态，重开像素级还原（逐点压感、荧光笔透明度）。
-- 【墨迹侧车】写入改为按页缓存 + 后台合并：静置 700ms 落盘、最长 4s 一次，整份原子替换，写到一半断电也不会毁掉旧版。
-- 【墨迹侧车】文档改名或复制后，按内容哈希把旧侧车认回来并改名；已测同目录改名场景。
-- 【墨迹侧车】首次打开自动迁移旧版 .db（改名为 *.db.migrated 留底），不会丢已有批注。
-- 【墨迹侧车】编码后释放重复的 ISF 副本，长文档内存占用减半；页面尺寸/页数在打开文档时回填到文件头。
-- 【自检】新增 --self-test-store，覆盖保存/重开逐项比对、槽位增删位移、损坏容错、外部同名 .uink 不覆盖、旧库迁移、指纹稳定、过期清理、50 页性能、改名认回。
-
-## Bug 修复
-- 【启动】修复自检模式设置 StartupUri 为空时的 ArgumentNullException；主窗口改由启动流程显式创建。
-- 【墨迹侧车】修复 UInk 扩展块键数写少一个导致整份侧车解析为空的问题。
-- 【墨迹侧车】修复迁移旧库时 SQLite 连接池占用文件、.db 改名失败的问题。
-
----
-- 应用版本：1.1.1
-- 测试构建：beta.3
-- 源码：me13354091017/SCHOOL_TOOLS_PDF@main
-- 安装包：SCHOOL_TOOLS_PDF_x64_setup.exe
-'@
+          if (-not (Test-Path $asset)) { throw "installer not found: $asset" }
+          $notesB64 = 'IyBCZXRhIOa1i+ivleeJiCB2MS4xLjEtYmV0YS4zCgrmnKzniYjmiorloqjov7nkvqfovabku44gU1FMaXRlIC5kYiDmjaLmiJAgLnVpbmsg5Y2V5paH5Lu277yM5bm26KGl5LqG5LiA5aWX5Y+v6YeN5aSN6L+Q6KGM55qE6Ieq5Yqo5YyW6Ieq5qOA77yINTIg6aG577yJ44CCCgojIyDmlrDlop7lip/og73kuI7kvJjljJYKLSDjgJDloqjov7nkvqfovabjgJHkvqfovabmlLnkuLrkuI4gUERGIOWQjOWQjeWQjOebruW9leeahCAudWlua++8iOiusuS5iS5wZGYg4oaSIOiusuS5iS5wZGYudWlua++8ie+8jOWPr+S7pemajyBQREYg5LiA6LW35ou36LWw77yb55uu5b2V5LiN5Y+v5YaZ77yI5Y+q6K+75YWx5Lqr55uYIC8gVSDnm5jvvInml7boh6rliqjlm57pgIDliLDmlbDmja7nm67lvZXjgIIKLSDjgJDloqjov7nkvqfovabjgJHmlofku7bmnKzouqvmmK/moIflh4YgVUluayAxLjAg5rWB77yM5Yir55qEIFVJbmsg6L2v5Lu26IO955yL5Yiw5aKo6L+577yb5pys56iL5bqP5Y+m5a2Y57K+56GuIElTRiDkuI7op4blm77nirbmgIHvvIzph43lvIDlg4/ntKDnuqfov5jljp/vvIjpgJDngrnljovmhJ/jgIHojaflhYnnrJTpgI/mmI7luqbvvInjgIIKLSDjgJDloqjov7nkvqfovabjgJHlhpnlhaXmlLnkuLrmjInpobXnvJPlrZggKyDlkI7lj7DlkIjlubbvvJrpnZnnva4gNzAwbXMg6JC955uY44CB5pyA6ZW/IDRzIOS4gOasoe+8jOaVtOS7veWOn+WtkOabv+aNou+8jOWGmeWIsOS4gOWNiuaWreeUteS5n+S4jeS8muavgeaOieaXp+eJiOOAggotIOOAkOWiqOi/ueS+p+i9puOAkeaWh+aho+aUueWQjeaIluWkjeWItuWQju+8jOaMieWGheWuueWTiOW4jOaKiuaXp+S+p+i9puiupOWbnuadpeW5tuaUueWQje+8m+W3sua1i+WQjOebruW9leaUueWQjeWcuuaZr+OAggotIOOAkOWiqOi/ueS+p+i9puOAkemmluasoeaJk+W8gOiHquWKqOi/geenu+aXp+eJiCAuZGLvvIjmlLnlkI3kuLogKi5kYi5taWdyYXRlZCDnlZnlupXvvInvvIzkuI3kvJrkuKLlt7LmnInmibnms6jjgIIKLSDjgJDloqjov7nkvqfovabjgJHnvJbnoIHlkI7ph4rmlL7ph43lpI3nmoQgSVNGIOWJr+acrO+8jOmVv+aWh+aho+WGheWtmOWNoOeUqOWHj+WNiu+8m+mhtemdouWwuuWvuCAvIOmhteaVsOWcqOaJk+W8gOaWh+aho+aXtuWbnuWhq+WIsOaWh+S7tuWktOOAggotIOOAkOiHquajgOOAkeaWsOWiniAtLXNlbGYtdGVzdC1zdG9yZe+8jOimhuebluS/neWtmCAvIOmHjeW8gOmAkOmhueavlOWvueOAgeanveS9jeWinuWIoOS9jeenu+OAgeaNn+Wdj+WuuemUmeOAgeWklumDqOWQjOWQjSAudWluayDkuI3opobnm5bjgIHml6flupPov4Hnp7vjgIHmjIfnurnnqLPlrprjgIHov4fmnJ/muIXnkIbjgIE1MCDpobXmgKfog73jgIHmlLnlkI3orqTlm57vvIzlhbEgNTIg6aG55pat6KiA44CCCgojIyBCdWcg5L+u5aSNCi0g44CQ5ZCv5Yqo44CR5L+u5aSN6Ieq5qOA5qih5byP5oqKIFN0YXJ0dXBVcmkg572u56m65pe255qEIEFyZ3VtZW50TnVsbEV4Y2VwdGlvbu+8m+S4u+eql+WPo+aUueeUseWQr+WKqOa1geeoi+aYvuW8j+WIm+W7uuOAggotIOOAkOWiqOi/ueS+p+i9puOAkeS/ruWkjSBVSW5rIOaJqeWxleWdl+mUruaVsOWGmeWwkeS4gOS4quOAgeWvvOiHtOaVtOS7veS+p+i9puino+aekOS4uuepuueahOmXrumimOOAggotIOOAkOWiqOi/ueS+p+i9puOAkeS/ruWkjei/geenu+aXp+W6k+aXtiBTUUxpdGUg6L+e5o6l5rGg5Y2g55So5paH5Lu244CBLmRiIOaUueWQjeWksei0peeahOmXrumimOOAggoKLS0tCi0g5bqU55So54mI5pys77yaMS4xLjEKLSDmtYvor5XmnoTlu7rvvJpiZXRhLjMKLSDmupDnoIHvvJptZTEzMzU0MDkxMDE3L1NDSE9PTF9UT09MU19QREZAbWFpbgotIOWuieijheWMhe+8mlNDSE9PTF9UT09MU19QREZfeDY0X3NldHVwLmV4ZQ=='
+          $notes = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($notesB64))
           $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
-          $notes | Set-Content -Path $notesFile -Encoding UTF8
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          [System.IO.File]::WriteAllText($notesFile, $notes, $utf8NoBom)
           gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
-          if ($LASTEXITCODE -eq 0) { Start-Sleep -Seconds 2 }
           gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "Beta 测试版 $tag" --notes-file $notesFile --prerelease
