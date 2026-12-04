@@ -1,0 +1,250 @@
+diff --git a/SCHOOL_PDF/Controls/SettingsView.xaml b/SCHOOL_PDF/Controls/SettingsView.xaml
+index 1ea384f..30fdc48 100644
+--- a/SCHOOL_PDF/Controls/SettingsView.xaml
++++ b/SCHOOL_PDF/Controls/SettingsView.xaml
+@@ -383,7 +383,7 @@
+                                                  Toggled="FloatBarTextToggle_Toggled"/>
+                             </ui:SettingsCard>
+ 
+-                            <ui:SettingsCard Header="缩放大小">
++                            <ui:SettingsCard Header="浮动栏大小">
+                                 <ui:SettingsCard.HeaderIcon>
+                                     <ic:FluentIcon Icon="ZoomIn" IconVariant="Regular" IconSize="Resizable" FontSize="36"/>
+                                 </ui:SettingsCard.HeaderIcon>
+@@ -395,7 +395,7 @@
+                                     </TextBlock>
+                                     <Slider x:Name="FloatingBarScaleSlider"
+                                             IsMoveToPointEnabled="True"
+-                                            Minimum="50" Maximum="150" TickFrequency="1" IsSnapToTickEnabled="True"
++                                            Minimum="40" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True"
+                                             Width="220"
+                                             ValueChanged="FloatingBarScaleSlider_ValueChanged"/>
+                                 </DockPanel>
+diff --git a/SCHOOL_PDF/MainWindow.xaml.cs b/SCHOOL_PDF/MainWindow.xaml.cs
+index 6a89a60..dfd7bdc 100644
+--- a/SCHOOL_PDF/MainWindow.xaml.cs
++++ b/SCHOOL_PDF/MainWindow.xaml.cs
+@@ -672,8 +672,11 @@ public partial class MainWindow : Window
+     private void ApplyBarLayouts()
+     {
+         var s = _viewModel.Settings;
+-        InkBar.ViewboxFloatingBarScaleTransform.ScaleX = s.FloatingBarScale;
+-        InkBar.ViewboxFloatingBarScaleTransform.ScaleY = s.FloatingBarScale;
++        // 设置页量程 40%~200%，这里再夹一次：旧配置文件里可能留着更极端的值，
++        // 直接拿去缩放会让墨迹栏盖住半屏或缩成一条线。
++        double barScale = Math.Clamp(s.FloatingBarScale, 0.4, 2.0);
++        InkBar.ViewboxFloatingBarScaleTransform.ScaleX = barScale;
++        InkBar.ViewboxFloatingBarScaleTransform.ScaleY = barScale;
+         InkBar.ApplyPlacement(s.FloatingBarRightMargin, s.FloatingBarBottomMargin);
+         InkBar.ApplyBarBackground(s.IsColorfulViewboxFloatingBar, s.FloatingBarOpacity);
+         Board.ApplyBoardBarLayout(s.BlackboardBarScale, s.BlackboardBarBottomMargin, s.BlackboardBarOpacity);
+diff --git a/SCHOOL_PDF/MainWindow_TouchInk.cs b/SCHOOL_PDF/MainWindow_TouchInk.cs
+index a8eaba7..0ae31c5 100644
+--- a/SCHOOL_PDF/MainWindow_TouchInk.cs
++++ b/SCHOOL_PDF/MainWindow_TouchInk.cs
+@@ -154,10 +154,15 @@ public partial class MainWindow
+         };
+     }
+ 
+-    private static StylusPointCollection BuildTouchPoints(Point point)
++    /// <summary>触摸写字用的单点集合：一次触摸 Move 会触发几十次，每次 new 一个集合等于凭空制造垃圾。
++    /// AppendSamples 内部会把点拷走，所以这里可以复用同一块，只在写入前清空。</summary>
++    private StylusPointCollection? _touchPointBuffer;
++
++    private StylusPointCollection BuildTouchPoints(Point point)
+     {
+         // 触摸没有真实压力：固定 0.5，笔迹等宽（与画板多指书写一致）
+-        var points = new StylusPointCollection(1);
++        var points = _touchPointBuffer ??= new StylusPointCollection(1);
++        points.Clear();
+         points.Add(new StylusPoint(point.X, point.Y, 0.5f));
+         return points;
+     }
+diff --git a/SCHOOL_PDF/Models/AppSettings.cs b/SCHOOL_PDF/Models/AppSettings.cs
+index e33e748..4339ab9 100644
+--- a/SCHOOL_PDF/Models/AppSettings.cs
++++ b/SCHOOL_PDF/Models/AppSettings.cs
+@@ -159,7 +159,7 @@ public class AppSettings
+     [JsonPropertyName("accentColor")]
+     public string AccentColor { get; set; } = "#005FB0";
+ 
+-    /// <summary>PDF 墨迹栏缩放（0.5~1.5，应用到 ViewboxFloatingBarScaleTransform）。</summary>
++    /// <summary>PDF 墨迹栏缩放（0.4~2.0，设置页滑杆 40%~200%，应用到 ViewboxFloatingBarScaleTransform）。</summary>
+     [JsonPropertyName("viewboxFloatingBarScale")]
+     public double FloatingBarScale { get; set; } = 1.0;
+ 
+diff --git a/SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj b/SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj
+index c2f3360..a5ca5cc 100644
+--- a/SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj
++++ b/SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj
+@@ -21,6 +21,9 @@
+   <FileVersion>1.1.0.0</FileVersion>
+   <InformationalVersion>1.1.0</InformationalVersion>
+   <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
++  <!-- 发表时预编译（跨平台 R2R）：WPF 冷启动大量时间花在框架代码 JIT 上，
++       预编译后首次窗口出现、首次打开 PDF 都能快一截；代价是安装包略大（约 +15~25MB）。 -->
++  <PublishReadyToRun>true</PublishReadyToRun>
+ 	<ApplicationIcon>Resources\app.ico</ApplicationIcon>
+ 	</PropertyGroup>
+   <ItemGroup>
+diff --git a/SCHOOL_PDF/Services/PdfPixelBufferPool.cs b/SCHOOL_PDF/Services/PdfPixelBufferPool.cs
+index 9a322d8..69344ef 100644
+--- a/SCHOOL_PDF/Services/PdfPixelBufferPool.cs
++++ b/SCHOOL_PDF/Services/PdfPixelBufferPool.cs
+@@ -69,4 +69,12 @@ internal static class PdfPixelBufferPool
+                 Spares[smallest] = buffer;
+         }
+     }
++
++    /// <summary>释放全部备用块（关闭文档 / 回主页时调用）：池里两块 20~60MB 的数组只为下次滚动复用，
++    /// 文档关掉后没人再用，留着就是纯占用。下次需要时按需重新分配即可。</summary>
++    internal static void Trim()
++    {
++        lock (Sync)
++            Spares.Clear();
++    }
+ }
+diff --git a/SCHOOL_PDF/Services/PdfRenderService.cs b/SCHOOL_PDF/Services/PdfRenderService.cs
+index 2641842..847bd35 100644
+--- a/SCHOOL_PDF/Services/PdfRenderService.cs
++++ b/SCHOOL_PDF/Services/PdfRenderService.cs
+@@ -927,6 +927,7 @@ public sealed class PdfRenderService : IDisposable
+     public void CloseDocument()
+     {
+         ClearCache();
++        PdfPixelBufferPool.Trim();   // 文档关掉后备用像素块没人再用，立刻还给 GC
+         lock (_pageSizeLock)
+             _pageSizeCache.Clear();   // 页尺寸与文档绑定，换文档必须失效
+         // 丢弃排队中的缩略图请求（换文档后旧请求不得混入），worker 无需停止：空队列时挂起。
+diff --git a/SCHOOL_PDF/Services/PdfiumInterop.cs b/SCHOOL_PDF/Services/PdfiumInterop.cs
+index 94b84f3..2d8a16a 100644
+--- a/SCHOOL_PDF/Services/PdfiumInterop.cs
++++ b/SCHOOL_PDF/Services/PdfiumInterop.cs
+@@ -100,7 +100,7 @@ internal static class PdfiumInterop
+ 
+             // 上游是 WPF 的预乘 alpha 像素（Pbgra32），PDF 图像要的是直通 alpha。直接写入时
+             // 半透明像素的通道值比实际偏小，落到页面上就是笔画边缘发黑、整片墨迹偏暗发虚。
+-            pixels = Unpremultiply(pixels);
++            UnpremultiplyInPlace(pixels);
+ 
+             IntPtr page = FPDF_LoadPageRaw(document, pageIndex);
+             if (page == IntPtr.Zero)
+@@ -239,29 +239,28 @@ internal static class PdfiumInterop
+         }
+     }
+ 
+-    /// <summary>预乘 alpha（Pbgra32）→ 直通 alpha（BGRA）：c = c*255/a，a=0 时三通道归零。</summary>
+-    private static byte[] Unpremultiply(byte[] pixels)
++    /// <summary>预乘 alpha（Pbgra32）→ 直通 alpha（BGRA）：c = c*255/a，a=0 时三通道归零。
++    /// 原地改写：批注位图（一页最多 4096×4096×4 ≈ 64MB）写 PDF 前只属于本次保存，
++    /// 不再复制一份，省掉每页一次的整块分配与拷贝（保存更快、峰值内存少一整页）。</summary>
++    private static void UnpremultiplyInPlace(byte[] pixels)
+     {
+-        var result = new byte[pixels.Length];
+-        Buffer.BlockCopy(pixels, 0, result, 0, pixels.Length);
+-        for (int i = 0; i + 3 < result.Length; i += 4)
++        for (int i = 0; i + 3 < pixels.Length; i += 4)
+         {
+-            int a = result[i + 3];
++            int a = pixels[i + 3];
+             if (a == 255)
+                 continue;
+             if (a == 0)
+             {
+-                result[i] = 0;
+-                result[i + 1] = 0;
+-                result[i + 2] = 0;
++                pixels[i] = 0;
++                pixels[i + 1] = 0;
++                pixels[i + 2] = 0;
+                 continue;
+             }
+             int rounding = a >> 1;
+-            result[i] = (byte)Math.Min(255, (result[i] * 255 + rounding) / a);
+-            result[i + 1] = (byte)Math.Min(255, (result[i + 1] * 255 + rounding) / a);
+-            result[i + 2] = (byte)Math.Min(255, (result[i + 2] * 255 + rounding) / a);
++            pixels[i] = (byte)Math.Min(255, (pixels[i] * 255 + rounding) / a);
++            pixels[i + 1] = (byte)Math.Min(255, (pixels[i + 1] * 255 + rounding) / a);
++            pixels[i + 2] = (byte)Math.Min(255, (pixels[i + 2] * 255 + rounding) / a);
+         }
+-        return result;
+     }
+ 
+     internal static bool SaveAsCopy(IntPtr document, Stream output)
+diff --git a/SCHOOL_PDF/Services/TimePressureInk.cs b/SCHOOL_PDF/Services/TimePressureInk.cs
+index e46465b..b37cad8 100644
+--- a/SCHOOL_PDF/Services/TimePressureInk.cs
++++ b/SCHOOL_PDF/Services/TimePressureInk.cs
+@@ -222,6 +222,7 @@ public sealed class TimePressureController
+         public int CommittedBoundary;   // 已提交（冻结进 committed 层）的采样下标（不含）
+         public TimePressureOverlay.SessionLayer? Layer;
+         public readonly HashSet<(double X, double Y, float P)> Received = new();   // 已接受的输入点（判重用）
++        public readonly List<(double X, double Y, float P)> CleanBuffer = new();   // 去重后的本批点（每批复用，写字时每秒几十次分配）
+         public double LastSampleElapsedMs;   // 最近一次收点时刻（僵死判定用：有它才说明会话仍在收点）
+         public bool InProgress;
+         public bool Frozen;             // 停止收点（保留已采样本）：双指手势保留墨迹时由宿主置位
+@@ -428,7 +429,8 @@ public sealed class TimePressureController
+                 reverse = dFirst > dLast;
+             }
+ 
+-            var clean = new List<(double X, double Y, float P)>(points.Count);
++            var clean = session.CleanBuffer;
++            clean.Clear();
+             for (int bi = 0; bi < points.Count; bi++)
+             {
+                 var point = points[reverse ? points.Count - 1 - bi : bi];
+diff --git a/SCHOOL_PDF/ViewModels/MainViewModel.cs b/SCHOOL_PDF/ViewModels/MainViewModel.cs
+index e4e82cc..647db9d 100644
+--- a/SCHOOL_PDF/ViewModels/MainViewModel.cs
++++ b/SCHOOL_PDF/ViewModels/MainViewModel.cs
+@@ -533,22 +533,38 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
+ 
+         string path = _pdf.DocumentPath ?? throw new InvalidOperationException("没有打开的 PDF 文件。");
+         string? password = _pdf.DocumentPassword;
+-        var overlays = new List<PdfInkOverlay>();
+-        foreach (var page in Pages)
+-        {
+-            if (page.Strokes.Count == 0)
+-                continue;
+-            if (page.ContentWidth <= 0 || page.ContentHeight <= 0)
+-                throw new InvalidOperationException($"第 {page.PageIndex + 1} 页尚未准备好，暂时无法保存。");
+-            overlays.Add(PdfRenderService.RenderInkOverlay(page));
+-        }
+-
+-        if (overlays.Count == 0)
+-            return 0;
+ 
++        // 先把"正在保存"的加载页顶起来再开始栅格化墨迹：之前是先整份渲染完才置位，
++        // 几百页讲义时用户看着界面卡住、不知道在干嘛。置位后让出一帧，转圈先画出来。
++        bool wasOpening = IsOpeningPdf;
+         IsOpeningPdf = true;
++        await Dispatcher.Yield(DispatcherPriority.Render);
++
++        var overlays = new List<PdfInkOverlay>();
+         try
+         {
++            int renderedSinceYield = 0;
++            foreach (var page in Pages)
++            {
++                if (page.Strokes.Count == 0)
++                    continue;
++                if (page.ContentWidth <= 0 || page.ContentHeight <= 0)
++                    throw new InvalidOperationException($"第 {page.PageIndex + 1} 页尚未准备好，暂时无法保存。");
++                overlays.Add(PdfRenderService.RenderInkOverlay(page));
++                // 每 4 页让出一帧：整份渲染仍在 UI 线程，但加载页动画和"正在保存"文案不会僵住
++                if (++renderedSinceYield >= 4)
++                {
++                    renderedSinceYield = 0;
++                    await Dispatcher.Yield(DispatcherPriority.Background);
++                }
++            }
++
++            if (overlays.Count == 0)
++            {
++                IsOpeningPdf = wasOpening;
++                return 0;
++            }
++
+             await Task.Run(() => _pdf.SaveDocumentWithInk(overlays));
+             await OpenPdfFile(path, password);
+             if (!HasPdf || _pdf.PageCount == 0)
