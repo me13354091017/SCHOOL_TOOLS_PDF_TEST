@@ -10,9 +10,9 @@ on:
         required: true
         default: '1.1.0'
       build_label:
-        description: '测试构建标签（例如 test.1，同一版本多次构建递增）'
+        description: '测试构建标签（beta.N，例如 beta.1，同一版本多次构建递增）'
         required: true
-        default: 'test.1'
+        default: 'beta.1'
       source_ref:
         description: '主仓库 SCHOOL_TOOLS_PDF 的分支或提交'
         required: true
@@ -53,6 +53,17 @@ jobs:
           git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
           git fetch --depth 1 origin "$SOURCE_REF"
           git checkout --detach FETCH_HEAD
+
+      - name: Validate build label
+        shell: bash
+        env:
+          BUILD_LABEL: ${{ inputs.build_label }}
+        run: |
+          set -e
+          if [[ ! "$BUILD_LABEL" =~ ^beta\.[1-9][0-9]*$ ]]; then
+            echo "build_label 必须使用 beta.N 格式，例如 beta.1" >&2
+            exit 1
+          fi
 
       - name: Apply optional patch
         if: inputs.patch_url != ''
