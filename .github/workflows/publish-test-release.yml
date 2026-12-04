@@ -20,11 +20,11 @@ on:
       title:
         description: 'Release 标题'
         required: false
-        default: '测试版'
+        default: 'Beta 测试版'
       notes:
         description: 'Release 说明（可留空）'
         required: false
-        default: '未发布的测试版本，仅供测试，请勿用于正式环境。'
+        default: '更新器测试：更新包优先下载到应用目录；测试版标签统一使用 beta.N。'
       patch_url:
         description: '可选：构建前应用的补丁直链（留空不应用）'
         required: false
@@ -33,6 +33,10 @@ on:
         description: '可选：补丁 SHA256（填了 patch_url 就必须填）'
         required: false
         default: ''
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-test-release.yml'
 
 permissions:
   contents: write
