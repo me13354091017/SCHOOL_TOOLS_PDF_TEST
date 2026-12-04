@@ -33,10 +33,6 @@ on:
         description: '可选：补丁 SHA256（填了 patch_url 就必须填）'
         required: false
         default: ''
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/publish-test-release.yml'
 
 permissions:
   contents: write
