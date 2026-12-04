@@ -43,11 +43,16 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
-        with:
-          repository: me13354091017/SCHOOL_TOOLS_PDF
-          ref: ${{ inputs.source_ref }}
-          path: source
+        shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+        run: |
+          set -e
+          git init source
+          cd source
+          git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
+          git fetch --depth 1 origin "$SOURCE_REF"
+          git checkout --detach FETCH_HEAD
 
       - name: Apply optional patch
         if: inputs.patch_url != ''
