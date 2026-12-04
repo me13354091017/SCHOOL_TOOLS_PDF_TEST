@@ -14,13 +14,13 @@
 | 输入 | 说明 | 示例 |
 | --- | --- | --- |
 | `app_version` | 应用版本号，测试期间保持不变 | `1.1.0` |
-| `build_label` | 同一版本的测试构建序号 | `test.1` |
+| `build_label` | 同一版本的测试构建序号，必须为 `beta.N` | `beta.1` |
 | `source_ref` | 主仓库分支或提交 | `main` |
-| `title` | Release 标题 | `1.1.0 测试版` |
+| `title` | Release 标题 | `1.1.0 Beta 测试版` |
 | `notes` | 本次改动说明 | `KillerPDF 转换与 OCR 接入` |
 | `patch_url` / `patch_sha256` | 可选，构建前应用补丁 | 留空 |
 
-发布后的标签形如 `v1.1.0-test.1`，资产名固定为 `SCHOOL_TOOLS_PDF_x64_setup.exe`，应用更新器按这个文件名查找安装包。
+发布后的标签形如 `v1.1.0-beta.1`，资产名固定为 `SCHOOL_TOOLS_PDF_x64_setup.exe`，应用更新器按这个文件名查找安装包。
 
 ## 边界
 
