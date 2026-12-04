@@ -1,14 +1,15 @@
 name: Publish Test Release
 # 测试版发布：从主仓库指定分支/提交构建，发布为本仓库的 Pre-release。
 # 测试版只进本仓库，不创建主仓库 Release、不打主仓库标签、不改母站公告。
+# 版本规则：测试版版本号 = 当前正式版 + 0.0.1（正式 1.1.0 → 测试 1.1.1-beta.N）。
 
 on:
   workflow_dispatch:
     inputs:
       app_version:
-        description: '应用版本号（数字，例如 1.1.0）'
+        description: '测试版版本号（= 当前正式版 + 0.0.1，例如正式 1.1.0 时填 1.1.1）'
         required: true
-        default: '1.1.0'
+        default: '1.1.1'
       build_label:
         description: '测试构建标签（beta.N，例如 beta.1，同一版本多次构建递增）'
         required: true
@@ -24,7 +25,7 @@ on:
       notes:
         description: 'Release 说明（可留空）'
         required: false
-        default: '更新器测试：更新包优先下载到应用目录；测试版标签统一使用 beta.N。'
+        default: '未发布的测试版本，仅供测试，请勿用于正式环境。'
       patch_url:
         description: '可选：构建前应用的补丁直链（留空不应用）'
         required: false
@@ -105,24 +106,24 @@ jobs:
 
       - name: Publish win-x64 (self-contained)
         working-directory: source
-        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=${{ inputs.app_version || '1.1.0' }} -p:InformationalVersion=${{ inputs.app_version || '1.1.0' }}-${{ inputs.build_label || 'beta.1' }}
+        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=${{ inputs.app_version || '1.1.1' }} -p:InformationalVersion=${{ inputs.app_version || '1.1.1' }}-${{ inputs.build_label || 'beta.1' }}
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
 
       - name: Compile installer
         working-directory: source
-        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArch=x64 /DUseEnglishOnly=1 SCHOOL_PDF\installer.iss'
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArch=x64 /DUseEnglishOnly=1 /DMyAppVersion=${{ inputs.app_version || ''1.1.1'' }} /DMyBuildLabel=-${{ inputs.build_label || ''beta.1'' }} SCHOOL_PDF\installer.iss'
 
       - name: Publish Pre-release in test repo
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APP_VERSION: ${{ inputs.app_version || '1.1.0' }}
+          APP_VERSION: ${{ inputs.app_version || '1.1.1' }}
           BUILD_LABEL: ${{ inputs.build_label || 'beta.1' }}
           SOURCE_REF: ${{ inputs.source_ref || 'main' }}
           RELEASE_TITLE: ${{ inputs.title || 'Beta 测试版' }}
-          RELEASE_NOTES: ${{ inputs.notes || '更新器测试：更新包优先下载到应用目录；测试版标签统一使用 beta.N。' }}
+          RELEASE_NOTES: ${{ inputs.notes || '未发布的测试版本，仅供测试，请勿用于正式环境。' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $tag = "v$env:APP_VERSION-$env:BUILD_LABEL"
