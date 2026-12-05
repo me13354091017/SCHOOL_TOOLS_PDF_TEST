@@ -58,11 +58,15 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $exe = Get-ChildItem -Recurse -Filter 'SCHOOL_TOOLS_PDF.exe' | Where-Object { $_.FullName -like '*publish*' } | Select-Object -First 1
           if (-not $exe) { throw 'published exe not found' }
+          Write-Output "exe=$($exe.FullName)"
           $report = Join-Path $env:RUNNER_TEMP 'selftest.txt'
-          & $exe.FullName --self-test-store $report
-          $code = $LASTEXITCODE
+          if (Test-Path $report) { Remove-Item $report -Force }
+          $proc = Start-Process -FilePath $exe.FullName -ArgumentList @('--self-test-store', $report) -Wait -PassThru
+          $code = $proc.ExitCode
           Write-Output "self-test exit=$code"
-          if (Test-Path $report) { Get-Content $report | Select-Object -Last 40 }
+          if (Test-Path $report) { Write-Output '--- report ---'; Get-Content $report -Encoding UTF8 | Select-Object -Last 30 }
+          $log = Join-Path $env:LOCALAPPDATA 'SCHOOL_TOOLS_PDF\error.log'
+          if (Test-Path $log) { Write-Output '--- error.log ---'; Get-Content $log -Encoding UTF8 | Select-Object -Last 30 }
           if ($code -ne 0) { throw "self-test failed with $code" }
 
       - name: Install Inno Setup
@@ -80,7 +84,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $tag = 'v1.1.1-beta.4'
           $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
-          if (-not (Test-Path $asset)) { throw "installer not found: $asset" }
+          if (-not (Test-Path $asset)) { Get-ChildItem -Recurse -Filter '*setup*.exe' | Select-Object FullName; throw "installer not found: $asset" }
           $notesB64 = 'IyBCZXRhIOa1i+ivleeJiCB2MS4xLjEtYmV0YS40Cgrkv67lpb0gYmV0YS4zIOWQr+WKqOeerOmXtOW8uemUmeivr+eql+eahOmXrumimO+8jOWFtuS9meWKn+iDveS4jiBiZXRhLjMg5LiA6Ie044CCCgojIyDmlrDlop7lip/og73kuI7kvJjljJYKLSDjgJDlkK/liqjjgJHloqjov7noh6rmhIjlhaXlj6PmlLnkuLrkuLvnqpflj6PmnoTpgKDlrozmiJDlkI7mmL7lvI/mjILovb3vvIzkuI3lho3kvp3otZYgQXBwbGljYXRpb24uQWN0aXZhdGVkIOeahOinpuWPkeaXtuacuu+8m+S4h+S4gOWRveWQjeWFg+e0oOi/mOayoeWwsee7qu+8jOS8muiHquWKqOaOqOi/n+WIsOeql+WPoyBMb2FkZWQg5YaN6KGl5oyC5LiA5qyh44CCCi0g44CQ56iz5a6a5oCn44CR6Ieq5oSI5YWl5Y+j5oyC6L295aSx6LSl5Y+q5YaZIGVycm9yLmxvZ++8jOS4jeWGjeW8uemUmeivr+eql+WPo+aJk+aWreWQr+WKqO+8m+WiqOi/ueacrOi6q+eahOWKn+iDveS4jeWPl+W9seWTjeOAggotIOOAkOiHquajgOOAkeaehOW7uua1geeoi+WKoOS6humXuOmXqO+8muWuieijheWMheaJk+WHuuadpeS5i+WJjeWFiOi3kSAtLXNlbGYtdGVzdC1zdG9yZe+8jDUyIOmhueaWreiogOS7u+S4gOWksei0peWwseS4jeWPkeeJiOOAggoKIyMgQnVnIOS/ruWkjQotIOOAkOWQr+WKqOOAkeS/ruWkjSBiZXRhLjMg5ZCv5Yqo556s6Ze05YG25Y+RIE51bGxSZWZlcmVuY2VFeGNlcHRpb27vvJpFbmFibGVJbmtSZWNvdmVyeSDlnKggUGFnZXNTY3JvbGxWaWV3ZXIg6L+Y5rKh6LWL5YC85pe25bCx5Y675oyC6Kem5pG45LqL5Lu277yIV01fQUNUSVZBVEVBUFAg5Y+v6IO95Zyo56qX5Y+j5p6E6YCg6YCU5Lit6KKr5rS+5Y+R77yJ77yM5by55Ye644CMRGlzcGF0Y2hlclVuaGFuZGxlZEV4Y2VwdGlvbuOAjemUmeivr+eql++8jOiAjOS4lOacrOasoei/kOihjOS8muW9u+W6leWkseWOu+WiqOi/ueiHquaEiOS/neaKpOOAggoKLS0tCi0g5bqU55So54mI5pys77yaMS4xLjEKLSDmtYvor5XmnoTlu7rvvJpiZXRhLjQKLSDmupDnoIHvvJptZTEzMzU0MDkxMDE3L1NDSE9PTF9UT09MU19QREZAbWFpbgotIOWuieijheWMhe+8mlNDSE9PTF9UT09MU19QREZfeDY0X3NldHVwLmV4ZQ=='
           $notes = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($notesB64))
           $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
