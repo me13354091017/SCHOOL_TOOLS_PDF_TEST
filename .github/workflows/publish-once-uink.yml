@@ -1,0 +1,108 @@
+name: publish-once-uink
+# 一次性发布：1.1.1-beta.6（写字路径回退，发布后删除本文件）
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-once-uink.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        shell: bash
+        run: |
+          set -e
+          git init source
+          cd source
+          git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
+          git fetch --depth 1 origin main
+          git checkout --detach FETCH_HEAD
+
+      - name: Download OCR font and models
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Fonts' | Out-Null
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Ocr' | Out-Null
+          $font = 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf'
+          Invoke-WebRequest -Uri 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf' -OutFile $font -UseBasicParsing
+          if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw 'font hash mismatch' }
+          $models = @{
+            'eng.traineddata' = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'
+            'chi_sim.traineddata' = 'a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730'
+          }
+          foreach ($name in $models.Keys) {
+            $dest = "SCHOOL_PDF/Resources/Ocr/$name"
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -OutFile $dest -UseBasicParsing
+            if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$name]) { throw "$name hash mismatch" }
+          }
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish win-x64 (self-contained)
+        working-directory: source
+        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=1.1.1 -p:InformationalVersion=1.1.1-beta.6
+
+      - name: Self-test gate (ink sidecar)
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Get-ChildItem -Recurse -Filter 'SCHOOL_TOOLS_PDF.exe' | Where-Object { $_.FullName -like '*publish*' } | Select-Object -First 1
+          if (-not $exe) { throw 'published exe not found' }
+          $report = Join-Path $env:RUNNER_TEMP 'selftest.txt'
+          if (Test-Path $report) { Remove-Item $report -Force }
+          $proc = Start-Process -FilePath $exe.FullName -ArgumentList @('--self-test-store', $report) -Wait -PassThru
+          $code = $proc.ExitCode
+          Write-Output "self-test exit=$code"
+          if (Test-Path $report) { Write-Output '--- report ---'; Get-Content $report -Encoding UTF8 | Select-Object -Last 12 }
+          if ($code -ne 0) { throw "self-test failed with $code" }
+
+      - name: Smoke UI (best effort, 结果写进发布说明)
+        shell: pwsh
+        working-directory: source
+        continue-on-error: true
+        run: |
+          $exe = Get-ChildItem -Recurse -Filter 'SCHOOL_TOOLS_PDF.exe' | Where-Object { $_.FullName -like '*publish*' } | Select-Object -First 1
+          $rep = Join-Path $env:RUNNER_TEMP 'smoke.txt'
+          if (Test-Path $rep) { Remove-Item $rep -Force }
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList @('--smoke-ui', $rep) -PassThru
+          $done = $p.WaitForExit(90000)
+          if (-not $done) { try { $p.Kill($true) } catch {}; $state = 'timeout' } else { $state = "exit=$($p.ExitCode)" }
+          $body = if (Test-Path $rep) { ((Get-Content $rep -Raw) -replace "`r?`n", ' | ') } else { 'no-report' }
+          $stage = if (Test-Path ($rep + '.stage')) { ((Get-Content ($rep + '.stage') -Raw) -replace "`r?`n", ' ; ') } else { 'no-stage' }
+          $line = "$state :: $body :: stage: $stage"
+          Write-Output "SMOKE $line"
+          "SMOKE_LINE=$line" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Compile installer
+        working-directory: source
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArch=x64 /DUseEnglishOnly=1 /DMyAppVersion=1.1.1 /DMyBuildLabel=-beta.6 SCHOOL_PDF\installer.iss'
+
+      - name: Publish Pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = 'v1.1.1-beta.6'
+          $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
+          if (-not (Test-Path $asset)) { throw "installer not found: $asset" }
+          $notesB64 = 'IyBCZXRhIOa1i+ivleeJiCB2MS4xLjEtYmV0YS42Cgrloqjov7nkuablhpnlm57liLDkvJjljJbliY3nmoTlrp7njrDvvIzlhpnlrZfot6/lvoTkuI4gMS4xLjAg5q2j5byP54mI6YCQ5a2X6IqC5LiA6Ie044CCCgojIyDmlrDlop7lip/og73kuI7kvJjljJYKLSDjgJDloqjov7nkuablhpnjgJHmkqTplIDlhpnlrZfovpPlhaXot6/lvoTkuIrnmoTkuKTlpITlr7nosaHlpI3nlKjvvJrop6bmkbjljZXngrkgYFN0eWx1c1BvaW50Q29sbGVjdGlvbmAg5pS55Zue5q+P5qyh5paw5bu677yM5q+P5om55Y676YeN5YiX6KGo5pS55Zue5q+P5qyh5paw5bu644CCYE1haW5XaW5kb3dfVG91Y2hJbmsuY3NgIOS4jiBgVGltZVByZXNzdXJlSW5rLmNzYCDnjrDlnKjkuI4gdjEuMS4wIOWujOWFqOS4gOiHtO+8iOmAkOWtl+iKguavlOWvueaXoOW3ruW8gu+8ie+8jOS7iuWQjuS4jeWcqOi+k+WFpeeDrei3r+W+hOS4iuWBmuWGheWtmOWkjeeUqOOAggotIOOAkOiHquajgOOAkeWPkeeJiOWJjee7p+e7reW8uuWItui3kSAtLXNlbGYtdGVzdC1zdG9yZe+8iDUyIOmhueaWreiogO+8iSsg55yf5a6e5byA56qX5YaS54Of44CCCgojIyBCdWcg5L+u5aSNCi0g44CQ5aKo6L+55Lmm5YaZ44CR5L+u5aSN5LiK5LiA6L2uIuaPkOWNh+WGmeWtl+mAn+W6piLml7blvJXlhaXnmoTpmpDmgqPvvJrov57nu63ph4fmoLflhbHnlKjlkIzkuIDkuKrngrnpm4blr7nosaHvvIzmr4/mibnlvIDlpLQgQ2xlYXIg5YaN5aGr77yM5LiA5pem5LiL5ri46L+Y5oyB5pyJ5LiK5LiA5om555qE5byV55So5bCx5Lya6KKr5riF56m677yb546w5bey5Zue6YCA44CCCgotLS0KLSDlupTnlKjniYjmnKzvvJoxLjEuMQotIOa1i+ivleaehOW7uu+8mmJldGEuNgotIOa6kOegge+8mm1lMTMzNTQwOTEwMTcvU0NIT09MX1RPT0xTX1BERkBtYWluCi0g5a6J6KOF5YyF77yaU0NIT09MX1RPT0xTX1BERl94NjRfc2V0dXAuZXhl'
+          $notes = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($notesB64))
+          if ($env:SMOKE_LINE) { $notes += "`n- CI 冒烟：$env:SMOKE_LINE" }
+          $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
+          [System.IO.File]::WriteAllText($notesFile, $notes, (New-Object System.Text.UTF8Encoding($false)))
+          gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
+          gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "Beta 测试版 $tag" --notes-file $notesFile --prerelease
