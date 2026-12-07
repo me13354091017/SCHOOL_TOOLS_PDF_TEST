@@ -1,0 +1,165 @@
+name: Publish beta.1 (1.1.2)
+# 一次性发布：构建 main → 自检闸门（侧车 52 项 / 12 页整份预热 / 300 页窗口懒加载）→ 发 Pre-release。
+# 自检结论写在 Release 说明的「构建自检」一节；自检不通过时仍创建 Release（便于读回结论），但作业失败。
+
+on:
+  push:
+    paths:
+      - .github/workflows/publish-beta112.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      APP_VERSION: '1.1.2'
+      BUILD_LABEL: 'beta.1'
+      SOURCE_REF: 'main'
+      RELEASE_TITLE: '大文档两级窗口加载'
+      RELEASE_NOTES: |
+        新增功能与优化
+        【打开】大文档改两级窗口：视口 ±2 页渲染 base 清晰图，视口 ±15 页用草稿宽度（约 1024px）预取占位，更远的页滚出即释放，文档内最多约 40 页位图；翻页不再白屏，内存有上限。
+        【打开】≤100 页且内存预算内仍整份预热（保留「已加载 k / N 页」进度）；超过 100 页或 ≥200MB 只预热首页窗口，其余按视口懒加载。
+        【打开】≥200MB 的 PDF 改用内存映射读取（FPDF_LoadCustomDocument），PDFium 按块取数据、不再整份读进内存；映射不可用时自动回退整份加载。
+        【打开】大文档的进度文案为「正在准备页面 k / 18」，不再误报总页数。
+        【自检】新增 300 页大文档冒烟：断言只预热首页窗口（≤40 页有位图）、不整份加载；12 页整份预热冒烟保留。
+
+        Bug 修复
+        【打开】远景草稿页进入清晰区会自动升级清晰度，缩小时不降级，避免模糊残留与重复渲染。
+    steps:
+      - name: Checkout source
+        shell: bash
+        run: |
+          set -e
+          git init source
+          cd source
+          git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
+          git fetch --depth 1 origin "$SOURCE_REF"
+          git checkout --detach FETCH_HEAD
+
+      - name: Download OCR font and models
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Fonts' | Out-Null
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Ocr' | Out-Null
+          $font = 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf'
+          Invoke-WebRequest -Uri 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf' -OutFile $font -UseBasicParsing
+          if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw '字体哈希不匹配' }
+          $models = @{
+            'eng.traineddata' = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'
+            'chi_sim.traineddata' = 'a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730'
+          }
+          foreach ($name in $models.Keys) {
+            $dest = "SCHOOL_PDF/Resources/Ocr/$name"
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -OutFile $dest -UseBasicParsing
+            if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$name]) { throw "$name 哈希不匹配" }
+          }
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish win-x64 (self-contained)
+        working-directory: source
+        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=$env:APP_VERSION -p:InformationalVersion=$env:APP_VERSION-$env:BUILD_LABEL
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Compile installer
+        working-directory: source
+        shell: pwsh
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArch=x64 /DUseEnglishOnly=1 /DMyAppVersion=$env:APP_VERSION /DMyBuildLabel=-$env:BUILD_LABEL SCHOOL_PDF\installer.iss'
+
+      - name: Gate self-tests (ink store / open preload / large doc)
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Get-ChildItem -Path 'SCHOOL_PDF\bin' -Recurse -Filter 'SCHOOL_TOOLS_PDF.exe' -File |
+                 Where-Object { $_.FullName -like '*win-x64*publish*' } |
+                 Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $exe) { throw '找不到发布产物 SCHOOL_TOOLS_PDF.exe' }
+          $reports = Join-Path $env:RUNNER_TEMP 'reports'
+          New-Item -ItemType Directory -Force -Path $reports | Out-Null
+          $storeReport = Join-Path $reports 'store.txt'
+          $openReport = Join-Path $reports 'open.txt'
+          $largeReport = Join-Path $reports 'open-large.txt'
+
+          function Run-Gate([string[]]$argumentList) {
+            $proc = Start-Process -FilePath $exe.FullName -ArgumentList $argumentList -PassThru
+            if (-not $proc.WaitForExit(240000)) {
+              try { $proc.Kill() } catch { }
+              return 124
+            }
+            return $proc.ExitCode
+          }
+
+          $storeCode = Run-Gate @('--self-test-store', $storeReport)
+          $openCode = Run-Gate @('--smoke-open', $openReport)
+          $largeCode = Run-Gate @('--smoke-open', $largeReport, '300')
+          $storeOk = ($storeCode -eq 0)
+          $openOk = ($openCode -eq 0)
+          $largeOk = ($largeCode -eq 0)
+
+          $summary = @()
+          $summary += '| 自检 | 退出码 | 结果 |'
+          $summary += '| --- | --- | --- |'
+          $summary += "| 墨迹侧车（52 项断言） | $storeCode | $(if ($storeOk) { '通过' } else { '失败' }) |"
+          $summary += "| 打开预热（12 页整份就绪） | $openCode | $(if ($openOk) { '通过' } else { '失败' }) |"
+          $summary += "| 大文档（300 页窗口懒加载） | $largeCode | $(if ($largeOk) { '通过' } else { '失败' }) |"
+          $summary += ''
+
+          foreach ($pair in @(@('墨迹侧车', $storeReport), @('打开预热（12 页）', $openReport), @('打开预热（300 页）', $largeReport))) {
+            if (Test-Path $pair[1]) {
+              $summary += "### $($pair[0])"
+              $summary += '```'
+              $summary += ((Get-Content $pair[1] -Raw).Trim())
+              $summary += '```'
+              $summary += ''
+            }
+          }
+
+          $summary -join "`n" | Set-Content -Path (Join-Path $env:RUNNER_TEMP 'gate.md') -Encoding UTF8
+          if (-not ($storeOk -and $openOk -and $largeOk)) {
+            'failed' | Set-Content -Path (Join-Path $env:RUNNER_TEMP 'gate.failed') -Encoding UTF8
+          }
+          $summary -join "`n" | Write-Host
+
+      - name: Publish Pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:APP_VERSION-$env:BUILD_LABEL"
+          $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
+          if (-not (Test-Path $asset)) { throw "安装包不存在：$asset" }
+          $gateFile = Join-Path $env:RUNNER_TEMP 'gate.md'
+          $gateText = if (Test-Path $gateFile) { (Get-Content $gateFile -Raw).Trim() } else { '未运行（缺少发布产物）' }
+          $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
+          @(
+            "# $env:RELEASE_TITLE",
+            "",
+            $env:RELEASE_NOTES,
+            "",
+            '## 构建自检',
+            "",
+            $gateText,
+            "",
+            '---',
+            "- 应用版本：$env:APP_VERSION",
+            "- 测试构建：$env:BUILD_LABEL",
+            "- 源码：me13354091017/SCHOOL_TOOLS_PDF@$env:SOURCE_REF",
+            '- 安装包：SCHOOL_TOOLS_PDF_x64_setup.exe'
+          ) | Set-Content -Path $notesFile -Encoding UTF8
+          gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
+          if ($LASTEXITCODE -eq 0) { Start-Sleep -Seconds 2 }
+          gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "$env:RELEASE_TITLE $tag" --notes-file $notesFile --prerelease
+          $gateFailed = Join-Path $env:RUNNER_TEMP 'gate.failed'
+          if (Test-Path $gateFailed) { throw '构建自检未通过：结论见 release 说明里的“构建自检”一节' }
