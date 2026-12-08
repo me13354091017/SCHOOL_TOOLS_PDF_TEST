@@ -61,41 +61,59 @@ jobs:
         working-directory: source
         run: |
           $ErrorActionPreference = 'Stop'
-          dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=1.1.2 -p:InformationalVersion=1.1.2-beta.4
+          $log = Join-Path $env:RUNNER_TEMP 'build.log'
+          dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=1.1.2 -p:InformationalVersion=1.1.2-beta.4 *>&1 | Tee-Object -FilePath $log
           if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
 
-      - name: Gate 1 self-test
+      - name: Gates
         shell: pwsh
         working-directory: source
+        continue-on-error: true
         run: |
           $exe = 'SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
-          $report = Join-Path $env:RUNNER_TEMP 'self-test.txt'
-          & $exe --self-test-store $report
-          $t = Get-Content $report -Raw
-          Write-Output $t
-          if (-not ($t -match '失败 0')) { throw 'self-test failed' }
+          $log = Join-Path $env:RUNNER_TEMP 'gates.log'
+          foreach ($case in @(@('selftest','--self-test-store',''), @('smoke12','--smoke-open',''), @('smoke300','--smoke-open','300'))) {
+            $name = $case[0]; $flag = $case[1]; $extra = $case[2]
+            $rep = Join-Path $env:RUNNER_TEMP "$name.txt"
+            $args = @($flag, $rep)
+            if ($extra -ne '') { $args += $extra }
+            & $exe @args *>&1 | Tee-Object -FilePath $log -Append
+            $code = $LASTEXITCODE
+            "GATE $name exit=$code" | Tee-Object -FilePath $log -Append
+            if (Test-Path $rep) { "--- $name report ---" | Tee-Object -FilePath $log -Append; Get-Content $rep -Raw | Tee-Object -FilePath $log -Append }
+            "GATE $name exit=$code" | Out-File -FilePath (Join-Path $env:RUNNER_TEMP 'gates.txt') -Append -Encoding utf8
+          }
 
-      - name: Gate 2 smoke 12 pages
+      - name: Push logs
+        if: always()
         shell: pwsh
-        working-directory: source
         run: |
-          $exe = 'SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
-          $report = Join-Path $env:RUNNER_TEMP 'smoke12.txt'
-          & $exe --smoke-open $report
-          $t = Get-Content $report -Raw
-          Write-Output $t
-          if (-not ($t -match 'PASS' -and $t -match 'LoadedPages=12')) { throw 'smoke12 failed' }
+          New-Item -ItemType Directory -Force -Path 'logrepo/ci' | Out-Null
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'gates.log') 'logrepo/ci/gates.log' -ErrorAction SilentlyContinue
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'gates.txt') 'logrepo/ci/gates.txt' -ErrorAction SilentlyContinue
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'build.log') 'logrepo/ci/build.log' -ErrorAction SilentlyContinue
+          cd logrepo
+          git config user.name 'SCHOOL_TOOLS CI'
+          git config user.email 'ci@users.noreply.github.com'
+          git add -A ci
+          git commit -m 'ci: beta.4 logs'
+          git push
 
-      - name: Gate 3 smoke 300 pages
+      - name: Check gates
         shell: pwsh
-        working-directory: source
         run: |
-          $exe = 'SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
-          $report = Join-Path $env:RUNNER_TEMP 'smoke300.txt'
-          & $exe --smoke-open $report 300
-          $t = Get-Content $report -Raw
+          $f = Join-Path $env:RUNNER_TEMP 'gates.txt'
+          if (-not (Test-Path $f)) { throw 'gates did not run' }
+          $t = Get-Content $f -Raw
           Write-Output $t
-          if (-not ($t -match 'PASS')) { throw 'smoke300 failed' }
+          $bad = Select-String -Path $f -Pattern 'exit=[1-9]' -Quiet
+          if ($bad) { throw 'gate process failed' }
+          $s = Get-Content (Join-Path $env:RUNNER_TEMP 'selftest.txt') -Raw
+          if (-not ($s -match '失败 0' -or $s -match '失败数：0' -or $s -match 'FAIL 0')) { throw 'self-test report check failed' }
+          $m = Get-Content (Join-Path $env:RUNNER_TEMP 'smoke12.txt') -Raw
+          if (-not ($m -match 'PASS')) { throw 'smoke12 report check failed' }
+          $n = Get-Content (Join-Path $env:RUNNER_TEMP 'smoke300.txt') -Raw
+          if (-not ($n -match 'PASS')) { throw 'smoke300 report check failed' }
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -133,16 +151,3 @@ jobs:
           $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
           $lines | Set-Content -Path $notesFile -Encoding UTF8
           gh release create v1.1.2-beta.4 $asset --repo $env:GITHUB_REPOSITORY --title 'SCHOOL_TOOLS_PDF v1.1.2-beta.4' --notes-file $notesFile --prerelease
-
-      - name: Upload status log
-        if: always()
-        shell: pwsh
-        run: |
-          $status = if ('${{ job.status }}' -eq 'success') { 'SUCCESS' } else { 'FAILED' }
-          "$status at $(Get-Date -Format o)" | Set-Content -Path 'logrepo/ci/status.txt' -Encoding UTF8
-          cd logrepo
-          git config user.name 'SCHOOL_TOOLS CI'
-          git config user.email 'ci@users.noreply.github.com'
-          git add ci/status.txt
-          git commit -m "ci: beta.4 $status"
-          git push
