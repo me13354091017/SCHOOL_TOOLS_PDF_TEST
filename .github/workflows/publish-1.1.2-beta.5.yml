@@ -1,0 +1,181 @@
+name: publish-1.1.2-beta.5
+# 一次性发布流：从主仓库指定 SHA 构建 1.1.2-beta.5，跑三道门禁，产安装包并发 Pre-release。
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-1.1.2-beta.5.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      APP_VERSION: '1.1.2'
+      BUILD_LABEL: 'beta.5'
+      SOURCE_SHA: '4205fb9'
+    steps:
+      - name: Checkout source
+        shell: bash
+        run: |
+          set -e
+          rm -rf source
+          git init source
+          cd source
+          git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
+          git fetch --depth 1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+
+      - name: Checkout log repo
+        uses: actions/checkout@v4
+        with:
+          repository: me13354091017/SCHOOL_TOOLS_PDF_TEST
+          token: ${{ secrets.GITHUB_TOKEN }}
+          path: logrepo
+
+      - name: Install .NET 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $gates = Join-Path $env:RUNNER_TEMP 'gates.log'
+          $dir = Join-Path $env:RUNNER_TEMP 'dotnet10'
+          $script = Join-Path $env:RUNNER_TEMP 'dotnet-install.ps1'
+          Invoke-WebRequest -Uri 'https://dot.net/v1/dotnet-install.ps1' -OutFile $script -UseBasicParsing
+          & $script -Channel 10.0 -InstallDir $dir
+          $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $dir 'dotnet.exe') --version | Tee-Object -FilePath $gates -Append
+
+      - name: Download font and OCR models
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Fonts','SCHOOL_PDF/Resources/Ocr' | Out-Null
+          $font = 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf'
+          Invoke-WebRequest -Uri 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf' -OutFile $font -UseBasicParsing
+          if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw 'font hash mismatch' }
+          $models = @{ 'eng.traineddata' = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'; 'chi_sim.traineddata' = 'a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730' }
+          foreach ($name in $models.Keys) {
+            $dest = "SCHOOL_PDF/Resources/Ocr/$name"
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -OutFile $dest -UseBasicParsing
+            if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$name]) { throw "$name hash mismatch" }
+          }
+
+      - name: Publish win-x64
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $log = Join-Path $env:RUNNER_TEMP 'build.log'
+          dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=$env:APP_VERSION -p:InformationalVersion="$env:APP_VERSION-$env:BUILD_LABEL" 2>&1 | Tee-Object -FilePath $log -Append
+          if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
+
+      - name: Gate 1 sidecar selftest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $gates = Join-Path $env:RUNNER_TEMP 'gates.log'
+          $exe = 'source/SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/SCHOOL_TOOLS_PDF.exe'
+          $report = Join-Path $env:RUNNER_TEMP 'store.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList @('--self-test-store', $report) -Wait -PassThru
+          if (Test-Path $report) { Get-Content $report | Tee-Object -FilePath $gates -Append }
+          if ($p.ExitCode -ne 0) { throw "selftest exit $($p.ExitCode)" }
+          if (-not (Select-String -Path $report -SimpleMatch '失败 0')) { throw 'selftest report missing 0 failures' }
+
+      - name: Gate 2 open 12 pages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $gates = Join-Path $env:RUNNER_TEMP 'gates.log'
+          $exe = 'source/SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/SCHOOL_TOOLS_PDF.exe'
+          $report = Join-Path $env:RUNNER_TEMP 'open12.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList @('--smoke-open', $report) -Wait -PassThru
+          if (Test-Path $report) { Get-Content $report | Tee-Object -FilePath $gates -Append }
+          if ($p.ExitCode -ne 0) { throw "smoke12 exit $($p.ExitCode)" }
+          $txt = Get-Content $report -Raw
+          if ($txt -notmatch 'PASS') { throw 'smoke12 not PASS' }
+          if ($txt -notmatch 'LoadedPages=12') { throw 'smoke12 LoadedPages != 12' }
+
+      - name: Gate 3 open 300 pages lazy
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $gates = Join-Path $env:RUNNER_TEMP 'gates.log'
+          $exe = 'source/SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/SCHOOL_TOOLS_PDF.exe'
+          $report = Join-Path $env:RUNNER_TEMP 'open300.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList @('--smoke-open', $report, '300') -Wait -PassThru
+          if (Test-Path $report) { Get-Content $report | Tee-Object -FilePath $gates -Append }
+          if ($p.ExitCode -ne 0) { throw "smoke300 exit $($p.ExitCode)" }
+          $txt = Get-Content $report -Raw
+          if ($txt -notmatch 'Mode=window') { throw 'smoke300 not window mode' }
+          if ($txt -notmatch 'LoadedPages=1[5-9]') { throw 'smoke300 loaded pages out of range' }
+
+      - name: Push gate logs
+        if: always()
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $dir = 'logrepo/ci'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $gates = Join-Path $env:RUNNER_TEMP 'gates.log'
+          if (Test-Path $gates) { Copy-Item $gates "$dir/gates.log" -Force }
+          foreach ($n in @('store.txt','open12.txt','open300.txt')) {
+            $p = Join-Path $env:RUNNER_TEMP $n
+            if (Test-Path $p) { Copy-Item $p "$dir/$n" -Force }
+          }
+          $b = Join-Path $env:RUNNER_TEMP 'build.log'
+          if (Test-Path $b) { Copy-Item $b "$dir/build.log" -Force }
+          cd logrepo
+          git config user.name ci
+          git config user.email ci@local
+          git add -A ci
+          git commit -m "ci: 1.1.2-beta.5 门禁结果" 2>$null
+          if ($LASTEXITCODE -eq 0) { git push origin HEAD:main }
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Compile installer
+        shell: pwsh
+        working-directory: source
+        run: |
+          & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' "/DArch=x64" "/DUseEnglishOnly=1" "/DMyAppVersion=$env:APP_VERSION" "/DMyBuildLabel=-$env:BUILD_LABEL" 'SCHOOL_PDF\installer.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'ISCC failed' }
+
+      - name: Publish pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:APP_VERSION-$env:BUILD_LABEL"
+          $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
+          if (-not (Test-Path $asset)) { throw 'installer missing' }
+          $notes = Join-Path $env:RUNNER_TEMP 'notes.md'
+          $lines = @(
+            '# SCHOOL_TOOLS_PDF v1.1.2-beta.5',
+            '',
+            '## 新增功能与优化',
+            '',
+            '- 【画板】底栏按希沃白板重排：左侧「收起 / 窗口化 / 保存 / 打开文件」，右侧「白板 | 上一页 1/1 加页」，删掉左栏重复的一套换页按钮。',
+            '- 【画板】窗口化改为把画板本身缩成浮窗压在 PDF 上方（不再动主窗口状态），再点一次还原全屏；收起画板自动还原。',
+            '- 【墨迹】笔速橡皮改用 Inkeys 式逐帧自绘擦除：擦头按移动速度实时变粗变细，画板与 PDF 两侧边缘都同步跟随，撤销/重做与侧车保存不受影响。',
+            '- 【保存】侧车文件头版本改为 UInk 1.1，另存为默认仍是 .uink（Inkeys 可直接打开）。',
+            '',
+            '## Bug 修复',
+            '',
+            '- 【墨迹】修复笔速橡皮擦头在整个手势里尺寸不变（WPF 点擦落笔即缓存擦除形状）的问题。',
+            '- 【画板】修复删掉左栏换页后右栏页码/加页按钮失去数据源、显示空白的问题。',
+            '',
+            '---',
+            '- 应用版本：1.1.2',
+            '- 测试构建：beta.5',
+            '- 源码：me13354091017/SCHOOL_TOOLS_PDF@4205fb9',
+            '- 安装包：SCHOOL_TOOLS_PDF_x64_setup.exe'
+          )
+          $lines | Set-Content -Path $notes -Encoding UTF8
+          gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
+          gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "SCHOOL_TOOLS_PDF v1.1.2-beta.5" --notes-file $notes --prerelease
