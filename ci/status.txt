@@ -1,19 +1,19 @@
 === dotnet-sdk ===
 10.0.404
-10.0.404 [D:\a\_temp\dotnet10\sdk]
 
 === fonts-models ===
 assets ready
 
 === publish ===
   Determining projects to restore...
-  Restored D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\SCHOOL_TOOLS_PDF.csproj (in 35.55 sec).
+  Restored D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\SCHOOL_TOOLS_PDF.csproj (in 31.61 sec).
   SCHOOL_TOOLS_PDF -> D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\SCHOOL_TOOLS_PDF.dll
   SCHOOL_TOOLS_PDF -> D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\
 
 === gates ===
 exe=D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\SCHOOL_TOOLS_PDF.exe
-gate store exit=0 :: 侧车自检开始 2026-12-08 05:26:05
+gate store exit=0
+侧车自检开始 2026-12-08 05:30:49
 ── 用例 1：保存 → 关闭 → 重开 → 逐项比对
   ✓ 侧车路径为 文档名.uink
   ✓ TryOpen 返回非空
@@ -67,10 +67,10 @@ gate store exit=0 :: 侧车自检开始 2026-12-08 05:26:05
   ✓ 过期文件被删除
   ✓ 未过期文件保留
 ── 用例 8：保存 / 重开耗时（50 页 × 60 笔）
-   编码 50 页 40ms，落盘 3ms，文件 1334KB
+   编码 50 页 39ms，落盘 2ms，文件 1334KB
   ✓ 编码后仍能从页段回读 50 页
   ✓ 50 页全部读回
-   重开+解析 19ms
+   重开+解析 18ms
   ✓ 保存总耗时 < 5000ms
   ✓ 重开耗时 < 2000ms
 ── 用例 9：文档改名后按内容哈希认回侧车
@@ -78,6 +78,651 @@ gate store exit=0 :: 侧车自检开始 2026-12-08 05:26:05
   ✓ 改名后仍读到墨迹
   ✓ 侧车已改名为新文档名
   ✓ 旧名侧车已不在
-侧车自检结束：通过 52 / 失败 0，耗时 499ms
-EXCEPTION: gate store failed
-RESULT=gates
+侧车自检结束：通过 52 / 失败 0，耗时 422ms
+gate store passText=True
+gate open12 exit=0
+OPEN-READY
+Mode=full
+Pages=12
+LoadedPages=12
+ProgressText=正在打开
+WaitedMs=300
+Title=stp-smoke-3f33868192b5489db5f13c0f05dd465a - SCHOOL_TOOLS_PDF
+PASS
+
+gate open12 passText=True
+gate open300 exit=0
+OPEN-READY
+Mode=window
+Pages=300
+LoadedPages=18
+ProgressText=正在打开
+WaitedMs=500
+Title=stp-smoke-b4caf3af4d9f4dc1b3c411235cedd97e - SCHOOL_TOOLS_PDF
+PASS
+
+gate open300 passText=True
+gates ok
+
+=== innosetup ===
+Chocolatey v2.7.5
+Installing the following packages:
+innosetup
+By installing, you accept licenses for the packages.
+InnoSetup v6.7.1 already installed.
+ Use --force to reinstall, specify a version to install, or try upgrade.
+
+Chocolatey installed 0/1 packages. 
+ See the log for details (C:\ProgramData\chocolatey\logs\chocolatey.log).
+
+Warnings:
+ - InnoSetup - InnoSetup v6.7.1 already installed.
+ Use --force to reinstall, specify a version to install, or try upgrade.
+
+=== iscc ===
+Inno Setup 6 Command-Line Compiler
+Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+Portions Copyright (C) 2001-2004 Alex Yackimoff. All rights reserved.
+https://www.innosetup.com
+
+Compiler engine version: Inno Setup 6.7.1
+Non-commercial use only
+
+Preprocessing
+   Reading file: C:\Program Files (x86)\Inno Setup 6\ISPPBuiltins.iss
+Parsing [Setup] section, line 27
+Parsing [Setup] section, line 28
+Parsing [Setup] section, line 29
+Parsing [Setup] section, line 31
+Parsing [Setup] section, line 32
+Parsing [Setup] section, line 33
+Parsing [Setup] section, line 34
+Parsing [Setup] section, line 35
+Parsing [Setup] section, line 37
+Parsing [Setup] section, line 38
+Parsing [Setup] section, line 39
+Parsing [Setup] section, line 41
+Parsing [Setup] section, line 42
+Parsing [Setup] section, line 52
+Parsing [Setup] section, line 53
+Parsing [Setup] section, line 54
+Parsing [Setup] section, line 56
+Parsing [Setup] section, line 57
+Parsing [Setup] section, line 58
+Parsing [Setup] section, line 59
+Parsing [Setup] section, line 60
+Reading file (WizardImageFile)
+Reading file (WizardSmallImageFile)
+Reading file (WizardImageFileDynamicDark)
+Reading file (WizardSmallImageFileDynamicDark)
+Preparing Setup program executable
+   Verification successful
+   Updating icons and style (SetupCustomStyle.e32)
+   Updating version info (SetupCustomStyle.e32)
+Determining language code pages
+Parsing [Languages] section, line 69
+   Reading file: C:\Program Files (x86)\Inno Setup 6\Default.isl
+   Messages in script file
+Reading default messages from Default.isl
+Parsing [Languages] section, line 69
+   Reading file: C:\Program Files (x86)\Inno Setup 6\Default.isl
+Parsing [LangOptions], [Messages], and [CustomMessages] sections
+   Messages in script file
+Reading [Code] section
+Parsing [Tasks] section, line 75
+Parsing [Icons] section, line 98
+Parsing [Icons] section, line 99
+Parsing [Icons] section, line 100
+Parsing [Icons] section, line 101
+Parsing [Registry] section, line 87
+Parsing [Registry] section, line 88
+Parsing [Registry] section, line 89
+Parsing [Registry] section, line 90
+Parsing [Registry] section, line 91
+Parsing [Registry] section, line 92
+Parsing [Registry] section, line 93
+Parsing [Registry] section, line 94
+Parsing [Registry] section, line 95
+Parsing [Files] section, line 78
+Parsing [Files] section, line 79
+Parsing [Files] section, line 80
+Parsing [Files] section, line 81
+Parsing [Files] section, line 82
+Compiling [Code] section
+Deleting SCHOOL_TOOLS_PDF_x64_setup.exe from output directory
+Creating setup files
+   Verification successful
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\SCHOOL_TOOLS_PDF.exe
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Accessibility.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Carrot.UI.ColorPicker.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\clretwrc.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\clrgc.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\clrgcexp.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\clrjit.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\coreclr.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\createdump.exe
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\D3DCompiler_47_cor3.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\DirectWriteForwarder.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Docnet.Core.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\e_sqlite3.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\FluentIcons.Common.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\FluentIcons.Wpf.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\hostfxr.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\hostpolicy.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\iNKORE.UI.WPF.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\iNKORE.UI.WPF.Modern.Controls.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\iNKORE.UI.WPF.Modern.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\KillerPdf.Engine.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\LICENSE
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Markdig.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.CSharp.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Data.Sqlite.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.DiaSymReader.Native.amd64.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.ML.OnnxRuntime.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.VisualBasic.Core.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.VisualBasic.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.VisualBasic.Forms.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Web.WebView2.Core.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Web.WebView2.Core.xml
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Web.WebView2.WinForms.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Web.WebView2.WinForms.xml
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Web.WebView2.Wpf.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Web.WebView2.Wpf.xml
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Win32.Primitives.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Win32.Registry.AccessControl.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Win32.Registry.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Win32.SystemEvents.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Microsoft.Windows.SDK.NET.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\mscordaccore.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\mscordaccore_amd64_amd64_10.0.1526.53008.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\mscordbi.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\mscorlib.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\mscorrc.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\msquic.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\netstandard.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\onnxruntime.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\onnxruntime.lib
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\onnxruntime_providers_azure.lib
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\onnxruntime_providers_shared.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\onnxruntime_providers_shared.lib
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\openjp2.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pdfium.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PenImc_cor3.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationCore.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework-SystemCore.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework-SystemData.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework-SystemDrawing.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework-SystemXml.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework-SystemXmlLinq.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework.Aero.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework.Aero2.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework.AeroLite.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework.Classic.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework.Fluent.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework.Luna.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationFramework.Royale.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationNative_cor3.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\PresentationUI.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ReachFramework.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Sage.MarkdownRenderer.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\SCHOOL_TOOLS_PDF.deps.json
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\SCHOOL_TOOLS_PDF.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\SCHOOL_TOOLS_PDF.pdb
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\SCHOOL_TOOLS_PDF.runtimeconfig.json
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\SQLitePCLRaw.batteries_v2.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\SQLitePCLRaw.core.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\SQLitePCLRaw.provider.e_sqlite3.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.AppContext.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Buffers.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.CodeDom.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Collections.Concurrent.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Collections.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Collections.Immutable.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Collections.NonGeneric.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Collections.Specialized.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.ComponentModel.Annotations.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.ComponentModel.DataAnnotations.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.ComponentModel.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.ComponentModel.EventBasedAsync.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.ComponentModel.Primitives.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.ComponentModel.TypeConverter.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Configuration.ConfigurationManager.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Configuration.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Console.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Core.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Data.Common.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Data.DataSetExtensions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Data.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Design.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.Contracts.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.Debug.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.DiagnosticSource.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.EventLog.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.EventLog.Messages.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.FileVersionInfo.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.PerformanceCounter.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.Process.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.StackTrace.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.TextWriterTraceListener.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.Tools.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.TraceSource.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Diagnostics.Tracing.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.DirectoryServices.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Drawing.Common.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Drawing.Design.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Drawing.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Drawing.Primitives.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Dynamic.Runtime.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Formats.Asn1.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Formats.Nrbf.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Formats.Tar.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Globalization.Calendars.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Globalization.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Globalization.Extensions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.Compression.Brotli.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.Compression.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.Compression.FileSystem.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.Compression.Native.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.Compression.ZipFile.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.FileSystem.AccessControl.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.FileSystem.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.FileSystem.DriveInfo.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.FileSystem.Primitives.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.FileSystem.Watcher.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.Hashing.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.IsolatedStorage.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.MemoryMappedFiles.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.Packaging.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.Pipelines.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.Pipes.AccessControl.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.Pipes.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.IO.UnmanagedMemoryStream.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Linq.AsyncEnumerable.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Linq.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Linq.Expressions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Linq.Parallel.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Linq.Queryable.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Memory.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.Http.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.Http.Json.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.HttpListener.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.Mail.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.NameResolution.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.NetworkInformation.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.Ping.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.Primitives.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.Quic.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.Requests.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.Security.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.ServerSentEvents.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.ServicePoint.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.Sockets.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.WebClient.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.WebHeaderCollection.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.WebProxy.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.WebSockets.Client.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Net.WebSockets.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Numerics.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Numerics.Tensors.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Numerics.Vectors.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.ObjectModel.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Printing.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Private.CoreLib.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Private.DataContractSerialization.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Private.Uri.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Private.Windows.Core.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Private.Windows.GdiPlus.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Private.Xml.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Private.Xml.Linq.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Reflection.DispatchProxy.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Reflection.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Reflection.Emit.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Reflection.Emit.ILGeneration.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Reflection.Emit.Lightweight.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Reflection.Extensions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Reflection.Metadata.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Reflection.Primitives.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Reflection.TypeExtensions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Resources.Extensions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Resources.Reader.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Resources.ResourceManager.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Resources.Writer.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.CompilerServices.Unsafe.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.CompilerServices.VisualC.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.Extensions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.Handles.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.InteropServices.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.InteropServices.JavaScript.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.InteropServices.RuntimeInformation.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.Intrinsics.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.Loader.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.Numerics.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.Serialization.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.Serialization.Formatters.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.Serialization.Json.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.Serialization.Primitives.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Runtime.Serialization.Xml.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.AccessControl.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Claims.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.Algorithms.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.Cng.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.Csp.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.Encoding.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.OpenSsl.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.Pkcs.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.Primitives.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.ProtectedData.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.X509Certificates.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Cryptography.Xml.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Permissions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Principal.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.Principal.Windows.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Security.SecureString.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.ServiceModel.Web.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.ServiceProcess.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Text.Encoding.CodePages.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Text.Encoding.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Text.Encoding.Extensions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Text.Encodings.Web.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Text.Json.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Text.RegularExpressions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.AccessControl.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.Channels.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.Overlapped.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.Tasks.Dataflow.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.Tasks.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.Tasks.Extensions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.Tasks.Parallel.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.Thread.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.ThreadPool.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Threading.Timer.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Transactions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Transactions.Local.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.ValueTuple.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Web.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Web.HttpUtility.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Windows.Controls.Ribbon.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Windows.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Windows.Extensions.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Windows.Forms.Design.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Windows.Forms.Design.Editors.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Windows.Forms.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Windows.Forms.Primitives.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Windows.Input.Manipulations.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Windows.Presentation.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Windows.Primitives.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Xaml.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Xml.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Xml.Linq.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Xml.ReaderWriter.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Xml.Serialization.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Xml.XDocument.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Xml.XmlDocument.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Xml.XmlSerializer.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Xml.XPath.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\System.Xml.XPath.XDocument.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Tesseract.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\UIAutomationClient.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\UIAutomationClientSideProviders.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\UIAutomationProvider.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\UIAutomationTypes.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\vcruntime140_cor3.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\WebView2Loader.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\WindowsBase.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\WindowsFormsIntegration.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\WinRT.Runtime.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\wpfgfx_cor3.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\cs\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\de\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\es\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\fr\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\it\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ja\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ko\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pl\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\pt-BR\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Resources\pdf.ico
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Resources\Fonts\NotoSansCJKsc-Regular.otf
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Resources\Ocr\chi_sim.traineddata
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\Resources\Ocr\eng.traineddata
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\ru\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\runtimes\win-x64\native\WebView2Loader.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\tr\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\x64\leptonica-1.82.0.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\x64\tesseract50.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\x86\leptonica-1.82.0.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\x86\tesseract50.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hans\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\Microsoft.VisualBasic.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\PresentationCore.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\PresentationFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\PresentationUI.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\ReachFramework.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\System.Windows.Controls.Ribbon.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\System.Windows.Forms.Design.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\System.Windows.Forms.Primitives.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\System.Windows.Forms.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\System.Windows.Input.Manipulations.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\System.Xaml.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\UIAutomationClient.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\UIAutomationClientSideProviders.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\UIAutomationProvider.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\UIAutomationTypes.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\WindowsBase.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\zh-Hant\WindowsFormsIntegration.resources.dll
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\Resources\app.ico
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\Resources\pdf.ico
+   Compressing: D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\Resources\uink.ico
+   Compressing Setup program executable
+   Updating version info (Setup.exe)
+   Updating manifest (Setup.exe)
+
+
+Successful compile (65.657 sec). Resulting Setup program filename is:
+D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\dist\SCHOOL_TOOLS_PDF_x64_setup.exe
+
+=== release ===
+https://github.com/me13354091017/SCHOOL_TOOLS_PDF_TEST/releases/tag/v1.1.2-beta.3
+
+RESULT=OK
