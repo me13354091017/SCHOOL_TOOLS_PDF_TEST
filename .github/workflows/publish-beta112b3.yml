@@ -1,5 +1,5 @@
-name: Publish 1.1.2-beta.3
-# 一次性发布：从主仓库 main 构建 1.1.2-beta.3，跑三道闸门后发 Pre-release 到本仓库。
+name: Publish 1.1.2-beta.3 (diag)
+# 一次性发布：从主仓库 main 构建 1.1.2-beta.3，跑三道闸门后发 Pre-release。失败时把日志推回仓库。
 on:
   push:
     branches: [main]
@@ -10,7 +10,7 @@ permissions:
 jobs:
   publish:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - name: Checkout source
         shell: bash
@@ -23,112 +23,112 @@ jobs:
           git checkout --detach FETCH_HEAD
           git log --oneline -1
 
-      - name: Download font and OCR models
+      - name: Build gates and release (logged)
         shell: pwsh
         working-directory: source
-        run: |
-          $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Fonts' | Out-Null
-          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Ocr' | Out-Null
-          $font = 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf'
-          Invoke-WebRequest -Uri 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf' -OutFile $font -UseBasicParsing
-          if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw '字体哈希不匹配' }
-          $models = @{
-            'eng.traineddata' = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'
-            'chi_sim.traineddata' = 'a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730'
-          }
-          foreach ($name in $models.Keys) {
-            $dest = "SCHOOL_PDF/Resources/Ocr/$name"
-            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -OutFile $dest -UseBasicParsing
-            if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$name]) { throw "$name 哈希不匹配" }
-          }
-
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Publish win-x64 (self-contained)
-        working-directory: source
-        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=1.1.2 -p:InformationalVersion=1.1.2-beta.3
-
-      - name: Run gates
-        shell: pwsh
-        working-directory: source
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $exe = (Get-ChildItem -Path 'SCHOOL_PDF\bin' -Recurse -Filter 'SCHOOL_TOOLS_PDF.exe' | Where-Object { $_.FullName -match '\\publish\\' } | Select-Object -First 1).FullName
-          if (-not $exe) { throw '未找到发布版 exe' }
-          Write-Host "exe=$exe"
-          function Run-Gate($name, $argv, $report) {
-            $p = Start-Process -FilePath $exe -ArgumentList $argv -Wait -PassThru
-            $text = if (Test-Path $report) { Get-Content $report -Raw } else { 'NO-REPORT' }
-            Write-Host "== gate $name exit=$($p.ExitCode) =="
-            Write-Host $text
-            if ($p.ExitCode -ne 0) { throw "gate failed: $name exit=$($p.ExitCode)" }
-            if ($text -notmatch 'PASS') { throw "gate failed: $name no PASS" }
-            return $text
-          }
-          $t1 = Run-Gate 'store'  @('--self-test-store', (Join-Path $env:RUNNER_TEMP 'store.txt'))  (Join-Path $env:RUNNER_TEMP 'store.txt')
-          $t2 = Run-Gate 'open12' @('--smoke-open', (Join-Path $env:RUNNER_TEMP 'open12.txt'))        (Join-Path $env:RUNNER_TEMP 'open12.txt')
-          $t3 = Run-Gate 'open300' @('--smoke-open', (Join-Path $env:RUNNER_TEMP 'open300.txt'), '300') (Join-Path $env:RUNNER_TEMP 'open300.txt')
-          $m12 = ([regex]::Match($t2, 'Mode=([a-z]+)')).Groups[1].Value
-          $l12 = ([regex]::Match($t2, 'LoadedPages=([0-9]+)')).Groups[1].Value
-          $m3  = ([regex]::Match($t3, 'Mode=([a-z]+)')).Groups[1].Value
-          $l3  = ([regex]::Match($t3, 'LoadedPages=([0-9]+)')).Groups[1].Value
-          $w3  = ([regex]::Match($t3, 'WaitedMs=([0-9]+)')).Groups[1].Value
-          $table = @(
-            '| 闸门 | 结果 |',
-            '| --- | --- |',
-            '| 侧车持久化（--self-test-store） | PASS |',
-            "| 12 页整份预热（--smoke-open） | PASS（Mode=$m12，LoadedPages=$l12） |",
-            "| 300 页窗口懒加载（--smoke-open 300） | PASS（Mode=$m3，LoadedPages=$l3，WaitedMs=$w3） |"
-          )
-          $table | Set-Content -Path (Join-Path $env:RUNNER_TEMP 'gate.md') -Encoding UTF8
-
-      - name: Install Inno Setup
-        run: choco install innosetup --no-progress -y
-
-      - name: Compile installer
-        working-directory: source
-        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArch=x64 /DUseEnglishOnly=1 /DMyAppVersion=1.1.2 /DMyBuildLabel=-beta.3 SCHOOL_PDF\installer.iss'
-
-      - name: Publish Pre-release
-        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          $tag = 'v1.1.2-beta.3'
-          $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
-          if (-not (Test-Path $asset)) { throw "安装包不存在：$asset" }
-          $gate = Get-Content (Join-Path $env:RUNNER_TEMP 'gate.md') -Raw
-          $lines = @(
-            '# SCHOOL_TOOLS_PDF 1.1.2-beta.3',
-            '',
-            '## 本次更新',
-            '',
-            '### 新增功能与优化',
-            '',
-            '- 【墨迹】回退 1.1.2-beta.2 的 ICC CE 实时软笔，软笔恢复为「时间笔锋」（落笔后 250ms 内生长）',
-            '- 【墨迹】实时软笔相关设置页文案与卡片同步撤回，不再显示「实时软笔」',
-            '',
-            '### Bug 修复',
-            '',
-            '- 【手势】修复关闭「多指书写」后双指缩放/平移彻底失效：手势停墨期间不再被 RefreshTimePressureArmed / SyncPageEditingModes 把 EditingMode 从 None 拉回 Ink（DisplayScale 每帧变化会反复触发，InkCanvas 因此把两根手指提升为笔迹、Manipulation 被取消）',
-            '- 【手势】多指书写开关关闭时同步收掉残留的手势抑制，避免 EditingMode 停在 None',
-            '',
-            '## 构建自检',
-            '',
-            $gate.Trim(),
-            '',
-            '---',
-            '- 应用版本：1.1.2',
-            '- 测试构建：beta.3',
-            '- 源码：me13354091017/SCHOOL_TOOLS_PDF@main',
-            '- 安装包：SCHOOL_TOOLS_PDF_x64_setup.exe'
-          )
-          $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
-          $lines | Set-Content -Path $notesFile -Encoding UTF8
-          gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
-          Start-Sleep -Seconds 2
-          gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "SCHOOL_TOOLS_PDF 1.1.2-beta.3" --notes-file $notesFile --prerelease
+          $ErrorActionPreference = 'Continue'
+          $script:log = New-Object System.Collections.Generic.List[string]
+          function Add-Log($text) { $script:log.Add($text) }
+          function Step($name, $sb) {
+            Add-Log "=== $name ==="
+            Write-Host "=== $name ==="
+            try {
+              $out = & $sb 2>&1 | Out-String
+              Write-Host $out
+              Add-Log $out
+            } catch {
+              Add-Log "EXCEPTION: $($_.Exception.Message)"
+              Write-Host "EXCEPTION: $($_.Exception.Message)"
+              return $false
+            }
+            if ($LASTEXITCODE -ne 0) { Add-Log "EXITCODE=$LASTEXITCODE"; return $false }
+            return $true
+          }
+          $fail = $null
+
+          if (-not (Step 'fonts-models' {
+            New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Fonts','SCHOOL_PDF/Resources/Ocr' | Out-Null
+            $font = 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf'
+            Invoke-WebRequest -Uri 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf' -OutFile $font -UseBasicParsing
+            if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw 'font hash mismatch' }
+            $models = @{ 'eng.traineddata' = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'; 'chi_sim.traineddata' = 'a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730' }
+            foreach ($n in $models.Keys) {
+              $dest = "SCHOOL_PDF/Resources/Ocr/$n"
+              Invoke-WebRequest -Uri "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$n" -OutFile $dest -UseBasicParsing
+              if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$n]) { throw "$n hash mismatch" }
+            }
+          })) { $fail = 'fonts-models' }
+
+          if (-not $fail) {
+            if (-not (Step 'setup-dotnet' { dotnet --version; if ($LASTEXITCODE -ne 0) { throw 'dotnet missing' } })) { $fail = 'setup-dotnet' }
+          }
+
+          if (-not $fail) {
+            if (-not (Step 'dotnet-publish' { dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=1.1.2 -p:InformationalVersion=1.1.2-beta.3 -v m })) { $fail = 'dotnet-publish' }
+          }
+
+          if (-not $fail) {
+            if (-not (Step 'gates' {
+              $exe = (Get-ChildItem -Path 'SCHOOL_PDF\bin' -Recurse -Filter 'SCHOOL_TOOLS_PDF.exe' | Where-Object { $_.FullName -match 'publish' } | Select-Object -First 1).FullName
+              if (-not $exe) { throw 'exe not found' }
+              Write-Host "exe=$exe"
+              $rt = $env:RUNNER_TEMP
+              $results = @()
+              foreach ($case in @(@('store', @('--self-test-store', (Join-Path $rt 'store.txt')), (Join-Path $rt 'store.txt')),
+                                 @('open12', @('--smoke-open', (Join-Path $rt 'open12.txt')), (Join-Path $rt 'open12.txt')),
+                                 @('open300', @('--smoke-open', (Join-Path $rt 'open300.txt'), '300'), (Join-Path $rt 'open300.txt')))) {
+                $p = Start-Process -FilePath $exe -ArgumentList $case[1] -Wait -PassThru
+                $text = if (Test-Path $case[2]) { Get-Content $case[2] -Raw } else { 'NO-REPORT' }
+                Write-Host "== gate $($case[0]) exit=$($p.ExitCode) =="
+                Write-Host $text
+                Add-Log "gate $($case[0]) exit=$($p.ExitCode) :: $text"
+                if ($p.ExitCode -ne 0 -or $text -notmatch 'PASS') { throw "gate $($case[0]) failed" }
+                $results += $text
+              }
+              $results -join "`n---`n" | Set-Content -Path (Join-Path $rt 'gate.txt') -Encoding UTF8
+            })) { $fail = 'gates' }
+          }
+
+          if (-not $fail) {
+            if (-not (Step 'iscc' { & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' /DArch=x64 /DUseEnglishOnly=1 /DMyAppVersion=1.1.2 /DMyBuildLabel=-beta.3 'SCHOOL_PDF\installer.iss'; if ($LASTEXITCODE -ne 0) { throw 'iscc failed' } })) { $fail = 'iscc' }
+          }
+
+          if (-not $fail) {
+            if (-not (Step 'release' {
+              $tag = 'v1.1.2-beta.3'
+              $asset = 'SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
+              if (-not (Test-Path $asset)) { throw "asset missing: $asset" }
+              $gate = Get-Content (Join-Path $env:RUNNER_TEMP 'gate.txt') -Raw
+              $lines = @(
+                '# SCHOOL_TOOLS_PDF 1.1.2-beta.3', '',
+                '## 本次更新', '',
+                '### 新增功能与优化', '',
+                '- 【墨迹】回退 1.1.2-beta.2 的 ICC CE 实时软笔，软笔恢复为「时间笔锋」（落笔后 250ms 内生长）',
+                '- 【墨迹】设置页同步撤回「实时软笔」文案与生长时长卡片', '',
+                '### Bug 修复', '',
+                '- 【手势】修复关闭「多指书写」后双指缩放/平移完全失效：停墨让位手势期间不再把 EditingMode 从 None 拉回 Ink',
+                '- 【手势】多指书写开关关闭时同步收掉残留的手势抑制', '',
+                '## 构建自检', '',
+                '```', $gate.TrimEnd(), '```', '',
+                '---', '- 应用版本：1.1.2', '- 测试构建：beta.3',
+                '- 源码：me13354091017/SCHOOL_TOOLS_PDF@main', '- 安装包：SCHOOL_TOOLS_PDF_x64_setup.exe'
+              )
+              $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
+              $lines | Set-Content -Path $notesFile -Encoding UTF8
+              gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
+              Start-Sleep -Seconds 2
+              gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title 'SCHOOL_TOOLS_PDF 1.1.2-beta.3' --notes-file $notesFile --prerelease
+              if ($LASTEXITCODE -ne 0) { throw 'gh release failed' }
+            })) { $fail = 'release' }
+          }
+
+          Add-Log "RESULT=$($fail ?? 'OK')"
+          New-Item -ItemType Directory -Force -Path 'ci' | Out-Null
+          $script:log -join "`n" | Set-Content -Path 'ci/status.txt' -Encoding UTF8
+          git add ci/status.txt
+          git -c user.name=stp-bot -c user.email=stp-bot@users.noreply.github.com commit -m "ci: beta3 build log ($($fail ?? 'OK'))" | Out-Null
+          git push origin HEAD:main
+          if ($fail) { throw "failed at $fail" }
