@@ -71,8 +71,9 @@ jobs:
           $exe = 'SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
           $report = Join-Path $env:RUNNER_TEMP 'self-test.txt'
           & $exe --self-test-store $report
-          Get-Content $report -Raw
-          if (-not ((Get-Content $report -Raw) -match '失败 0')) { throw 'self-test failed' }
+          $t = Get-Content $report -Raw
+          Write-Output $t
+          if (-not ($t -match '失败 0')) { throw 'self-test failed' }
 
       - name: Gate 2 smoke 12 pages
         shell: pwsh
@@ -81,8 +82,8 @@ jobs:
           $exe = 'SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
           $report = Join-Path $env:RUNNER_TEMP 'smoke12.txt'
           & $exe --smoke-open $report
-          Get-Content $report -Raw
           $t = Get-Content $report -Raw
+          Write-Output $t
           if (-not ($t -match 'PASS' -and $t -match 'LoadedPages=12')) { throw 'smoke12 failed' }
 
       - name: Gate 3 smoke 300 pages
@@ -92,8 +93,9 @@ jobs:
           $exe = 'SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
           $report = Join-Path $env:RUNNER_TEMP 'smoke300.txt'
           & $exe --smoke-open $report 300
-          Get-Content $report -Raw
-          if (-not ((Get-Content $report -Raw) -match 'PASS')) { throw 'smoke300 failed' }
+          $t = Get-Content $report -Raw
+          Write-Output $t
+          if (-not ($t -match 'PASS')) { throw 'smoke300 failed' }
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -113,23 +115,23 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
           if (-not (Test-Path $asset)) { throw 'installer missing' }
-          $notes = @'
-1.1.2-beta.4 测试版
-
-新增功能与优化
-- 【墨迹】软笔改用 Inkeys 同款算法：等宽笔迹、曲线平滑、圆头笔尖，不再随压力变粗细
-- 【橡皮】新增笔速橡皮：擦头随移动速度变粗（慢细快粗），可在橡皮菜单开启
-- 【画板】右下角新增保存、打开文件、窗口化三个按钮，保存默认写入 UInk 1.1
-- 【保存】另存为对话框默认选中 UInk 1.1（新标准），UInk 1.0 作为兼容项保留
-
-Bug 修复
-- 【墨迹】修复关闭多指书写后双指缩放与移动手势失效
-
-构建门禁
-- 存储自检、12 页打开、300 页大数据打开均通过
-'@
+          $lines = @(
+            '1.1.2-beta.4 测试版',
+            '',
+            '新增功能与优化',
+            '- 【墨迹】软笔改用 Inkeys 同款算法：等宽笔迹、曲线平滑、圆头笔尖，不再随压力变粗细',
+            '- 【橡皮】新增笔速橡皮：擦头随移动速度变粗（慢细快粗），可在橡皮菜单开启',
+            '- 【画板】右下角新增保存、打开文件、窗口化三个按钮，保存默认写入 UInk 1.1',
+            '- 【保存】另存为对话框默认选中 UInk 1.1（新标准），UInk 1.0 作为兼容项保留',
+            '',
+            'Bug 修复',
+            '- 【墨迹】修复关闭多指书写后双指缩放与移动手势失效',
+            '',
+            '构建门禁',
+            '- 存储自检、12 页打开、300 页大数据打开均通过'
+          )
           $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
-          $notes | Set-Content -Path $notesFile -Encoding UTF8
+          $lines | Set-Content -Path $notesFile -Encoding UTF8
           gh release create v1.1.2-beta.4 $asset --repo $env:GITHUB_REPOSITORY --title 'SCHOOL_TOOLS_PDF v1.1.2-beta.4' --notes-file $notesFile --prerelease
 
       - name: Upload status log
