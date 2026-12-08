@@ -1,0 +1,146 @@
+name: Publish beta.4 one-shot
+on:
+  push:
+    paths:
+      - ".github/workflows/publish-beta4.yml"
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source
+        shell: bash
+        run: |
+          set -e
+          git init source
+          cd source
+          git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
+          git fetch --depth 1 origin 16bbb54c0c6ed796acf44efc8fc6d015489b1500
+          git checkout --detach FETCH_HEAD
+
+      - name: Checkout log repo
+        uses: actions/checkout@v4
+        with:
+          repository: me13354091017/SCHOOL_TOOLS_PDF_TEST
+          path: logrepo
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download OCR font and models
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Fonts' | Out-Null
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Ocr' | Out-Null
+          $font = 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf'
+          Invoke-WebRequest -Uri 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf' -OutFile $font -UseBasicParsing
+          if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw 'font hash mismatch' }
+          $models = @{
+            'eng.traineddata' = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'
+            'chi_sim.traineddata' = 'a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730'
+          }
+          foreach ($name in $models.Keys) {
+            $dest = "SCHOOL_PDF/Resources/Ocr/$name"
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -OutFile $dest -UseBasicParsing
+            if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$name]) { throw "$name hash mismatch" }
+          }
+
+      - name: Install .NET 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'dotnet10'
+          Invoke-WebRequest -Uri 'https://dot.net/v1/dotnet-install.ps1' -OutFile (Join-Path $env:RUNNER_TEMP 'dotnet-install.ps1') -UseBasicParsing
+          & (Join-Path $env:RUNNER_TEMP 'dotnet-install.ps1') -Channel 10.0 -InstallDir $dir
+          echo $dir | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Publish win-x64
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=1.1.2 -p:InformationalVersion=1.1.2-beta.4
+          if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
+
+      - name: Gate 1 self-test
+        shell: pwsh
+        working-directory: source
+        run: |
+          $exe = 'SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
+          $report = Join-Path $env:RUNNER_TEMP 'self-test.txt'
+          & $exe --self-test-store $report
+          Get-Content $report -Raw
+          if (-not ((Get-Content $report -Raw) -match '失败 0')) { throw 'self-test failed' }
+
+      - name: Gate 2 smoke 12 pages
+        shell: pwsh
+        working-directory: source
+        run: |
+          $exe = 'SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
+          $report = Join-Path $env:RUNNER_TEMP 'smoke12.txt'
+          & $exe --smoke-open $report
+          Get-Content $report -Raw
+          $t = Get-Content $report -Raw
+          if (-not ($t -match 'PASS' -and $t -match 'LoadedPages=12')) { throw 'smoke12 failed' }
+
+      - name: Gate 3 smoke 300 pages
+        shell: pwsh
+        working-directory: source
+        run: |
+          $exe = 'SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
+          $report = Join-Path $env:RUNNER_TEMP 'smoke300.txt'
+          & $exe --smoke-open $report 300
+          Get-Content $report -Raw
+          if (-not ((Get-Content $report -Raw) -match 'PASS')) { throw 'smoke300 failed' }
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Compile installer
+        shell: pwsh
+        working-directory: source
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArch=x64 /DUseEnglishOnly=1 /DMyAppVersion=1.1.2 /DMyBuildLabel=-beta.4 SCHOOL_PDF\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw 'iscc failed' }
+
+      - name: Publish Pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
+          if (-not (Test-Path $asset)) { throw 'installer missing' }
+          $notes = @'
+1.1.2-beta.4 测试版
+
+新增功能与优化
+- 【墨迹】软笔改用 Inkeys 同款算法：等宽笔迹、曲线平滑、圆头笔尖，不再随压力变粗细
+- 【橡皮】新增笔速橡皮：擦头随移动速度变粗（慢细快粗），可在橡皮菜单开启
+- 【画板】右下角新增保存、打开文件、窗口化三个按钮，保存默认写入 UInk 1.1
+- 【保存】另存为对话框默认选中 UInk 1.1（新标准），UInk 1.0 作为兼容项保留
+
+Bug 修复
+- 【墨迹】修复关闭多指书写后双指缩放与移动手势失效
+
+构建门禁
+- 存储自检、12 页打开、300 页大数据打开均通过
+'@
+          $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
+          $notes | Set-Content -Path $notesFile -Encoding UTF8
+          gh release create v1.1.2-beta.4 $asset --repo $env:GITHUB_REPOSITORY --title 'SCHOOL_TOOLS_PDF v1.1.2-beta.4' --notes-file $notesFile --prerelease
+
+      - name: Upload status log
+        if: always()
+        shell: pwsh
+        run: |
+          $status = if ('${{ job.status }}' -eq 'success') { 'SUCCESS' } else { 'FAILED' }
+          "$status at $(Get-Date -Format o)" | Set-Content -Path 'logrepo/ci/status.txt' -Encoding UTF8
+          cd logrepo
+          git config user.name 'SCHOOL_TOOLS CI'
+          git config user.email 'ci@users.noreply.github.com'
+          git add ci/status.txt
+          git commit -m "ci: beta.4 $status"
+          git push
