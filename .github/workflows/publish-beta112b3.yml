@@ -1,4 +1,4 @@
-name: Publish 1.1.2-beta.3 (diag2)
+name: Publish 1.1.2-beta.3 (diag3)
 on:
   push:
     branches: [main]
@@ -35,6 +35,7 @@ jobs:
           function Run($name, $sb) {
             L "=== $name ==="
             Write-Host "=== $name ==="
+            $global:LASTEXITCODE = 0
             $ok = $true
             try {
               $out = & $sb 2>&1 | Out-String
@@ -57,7 +58,6 @@ jobs:
             $env:PATH = "$dn;$env:PATH"
             $env:DOTNET_ROOT = $dn
             dotnet --version
-            dotnet --list-sdks
           })) { $fail = 'dotnet-sdk' }
           if (-not $fail) {
             if (-not (Run 'fonts-models' {
@@ -81,15 +81,21 @@ jobs:
               L "exe=$exe"
               if (-not $exe) { throw 'exe not found' }
               $rt = $env:RUNNER_TEMP
+              $gateText = New-Object System.Collections.Generic.List[string]
               foreach ($case in @(@('store', @('--self-test-store', (Join-Path $rt 'store.txt')), (Join-Path $rt 'store.txt')),
                                  @('open12', @('--smoke-open', (Join-Path $rt 'open12.txt')), (Join-Path $rt 'open12.txt')),
                                  @('open300', @('--smoke-open', (Join-Path $rt 'open300.txt'), '300'), (Join-Path $rt 'open300.txt')))) {
                 $p = Start-Process -FilePath $exe -ArgumentList $case[1] -Wait -PassThru
                 $text = if (Test-Path $case[2]) { Get-Content $case[2] -Raw } else { 'NO-REPORT' }
-                L "gate $($case[0]) exit=$($p.ExitCode) :: $text"
-                Write-Host "gate $($case[0]) exit=$($p.ExitCode)"
-                if ($p.ExitCode -ne 0 -or $text -notmatch 'PASS') { throw "gate $($case[0]) failed" }
+                L "gate $($case[0]) exit=$($p.ExitCode)"
+                L $text
+                $passText = if ($case[0] -eq 'store') { $text -match '失败 0' } else { $text -match 'PASS' }
+                L "gate $($case[0]) passText=$passText"
+                if ($p.ExitCode -ne 0 -or -not $passText) { throw "gate $($case[0]) failed" }
+                $tail = ($text -split "`n" | Select-Object -Last 10) -join "`n"
+                $gateText.Add("[$($case[0])] exit=$($p.ExitCode)" + "`n" + $tail)
               }
+              $gateText -join "`n`n" | Set-Content -Path (Join-Path $rt 'gate.txt') -Encoding UTF8
               'gates ok'
             })) { $fail = 'gates' }
           }
@@ -103,8 +109,9 @@ jobs:
             if (-not (Run 'release' {
               $asset = 'SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
               if (-not (Test-Path $asset)) { throw "asset missing: $asset" }
+              $gate = Get-Content (Join-Path $env:RUNNER_TEMP 'gate.txt') -Raw
               $notes = Join-Path $env:RUNNER_TEMP 'notes.md'
-              @('# SCHOOL_TOOLS_PDF 1.1.2-beta.3','','## 本次更新','','### 新增功能与优化','','- 【墨迹】回退 1.1.2-beta.2 的 ICC CE 实时软笔，软笔恢复为「时间笔锋」（落笔后 250ms 内生长）','- 【墨迹】设置页同步撤回「实时软笔」文案与生长时长卡片','','### Bug 修复','','- 【手势】修复关闭「多指书写」后双指缩放/平移完全失效：停墨让位手势期间不再把 EditingMode 从 None 拉回 Ink','- 【手势】多指书写开关关闭时同步收掉残留的手势抑制','','---','- 应用版本：1.1.2','- 测试构建：beta.3','- 源码：me13354091017/SCHOOL_TOOLS_PDF@main') | Set-Content -Path $notes -Encoding UTF8
+              @('# SCHOOL_TOOLS_PDF 1.1.2-beta.3','','## 本次更新','','### 新增功能与优化','','- 【墨迹】回退 1.1.2-beta.2 的 ICC CE 实时软笔，软笔恢复为「时间笔锋」（落笔后 250ms 内生长）','- 【墨迹】设置页同步撤回「实时软笔」文案与生长时长卡片','','### Bug 修复','','- 【手势】修复关闭「多指书写」后双指缩放/平移完全失效：停墨让位手势期间不再把 EditingMode 从 None 拉回 Ink','- 【手势】多指书写开关关闭时同步收掉残留的手势抑制','','## 构建自检','','```',$gate.TrimEnd(),'```','','---','- 应用版本：1.1.2','- 测试构建：beta.3','- 源码：me13354091017/SCHOOL_TOOLS_PDF@main') | Set-Content -Path $notes -Encoding UTF8
               gh release delete 'v1.1.2-beta.3' --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
               Start-Sleep -Seconds 2
               gh release create 'v1.1.2-beta.3' $asset --repo $env:GITHUB_REPOSITORY --title 'SCHOOL_TOOLS_PDF 1.1.2-beta.3' --notes-file $notes --prerelease
