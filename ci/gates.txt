@@ -1,0 +1,3 @@
+GATE selftest exit=0
+GATE smoke12 exit=0
+GATE smoke300 exit=0
