@@ -1,0 +1,68 @@
+name: diag build beta4
+on:
+  push:
+    paths:
+      - ".github/workflows/diag.yml"
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout source
+        shell: bash
+        run: |
+          set -e
+          git init source
+          cd source
+          git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
+          git fetch --depth 1 origin 16bbb54c0c6ed796acf44efc8fc6d015489b1500
+          git checkout --detach FETCH_HEAD
+
+      - name: Checkout log repo
+        uses: actions/checkout@v4
+        with:
+          repository: me13354091017/SCHOOL_TOOLS_PDF_TEST
+          path: logrepo
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download assets
+        shell: pwsh
+        working-directory: source
+        run: |
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Fonts' | Out-Null
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Ocr' | Out-Null
+          Invoke-WebRequest -Uri 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf' -OutFile 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf' -UseBasicParsing
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata' -OutFile 'SCHOOL_PDF/Resources/Ocr/eng.traineddata' -UseBasicParsing
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/chi_sim.traineddata' -OutFile 'SCHOOL_PDF/Resources/Ocr/chi_sim.traineddata' -UseBasicParsing
+
+      - name: Install .NET 10
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'dotnet10'
+          Invoke-WebRequest -Uri 'https://dot.net/v1/dotnet-install.ps1' -OutFile (Join-Path $env:RUNNER_TEMP 'dotnet-install.ps1') -UseBasicParsing
+          & (Join-Path $env:RUNNER_TEMP 'dotnet-install.ps1') -Channel 10.0 -InstallDir $dir
+          echo $dir | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Publish with log
+        shell: pwsh
+        working-directory: source
+        continue-on-error: true
+        run: |
+          $log = Join-Path $env:RUNNER_TEMP 'build.log'
+          dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=1.1.2 -p:InformationalVersion=1.1.2-beta.4 *>&1 | Tee-Object -FilePath $log
+          Write-Output "exit=$LASTEXITCODE" | Tee-Object -FilePath $log -Append
+          Get-Content $log -Tail 80 | Out-File -FilePath 'build_tail.log' -Encoding utf8
+
+      - name: Push log
+        if: always()
+        shell: pwsh
+        run: |
+          Copy-Item 'source/build_tail.log' 'logrepo/ci/build_tail.log' -ErrorAction SilentlyContinue
+          cd logrepo
+          git config user.name 'SCHOOL_TOOLS CI'
+          git config user.email 'ci@users.noreply.github.com'
+          git add -A ci
+          git commit -m 'ci: diag build log'
+          git push
