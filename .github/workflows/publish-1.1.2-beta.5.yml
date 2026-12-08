@@ -15,7 +15,7 @@ jobs:
     env:
       APP_VERSION: '1.1.2'
       BUILD_LABEL: 'beta.5'
-      SOURCE_SHA: '4205fb9'
+      SOURCE_SHA: '4205fb9829ad1b7bade3c69fdf935951e40bc12a'
     steps:
       - name: Checkout source
         shell: bash
@@ -26,8 +26,8 @@ jobs:
           cd source
           git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
           git fetch --depth 1 origin "$SOURCE_SHA"
-          git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+          git checkout --detach "$SOURCE_SHA"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
 
       - name: Checkout log repo
         uses: actions/checkout@v4
