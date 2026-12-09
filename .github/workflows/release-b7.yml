@@ -59,18 +59,21 @@ jobs:
           New-Item -ItemType Directory -Force ci | Out-Null
           $exe = "source/SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe"
           "exe=$exe" | Set-Content ci/gates.log
-          & $exe --self-test-store "$PWD/ci/store.txt"
-          $c = $LASTEXITCODE
-          "store exit=$c" | Add-Content ci/gates.log
-          if ($c -ne 0) { throw "store gate failed" }
-          & $exe --smoke-open "$PWD/ci/open12.txt"
-          $c = $LASTEXITCODE
-          "open12 exit=$c" | Add-Content ci/gates.log
-          if ($c -ne 0) { throw "open12 gate failed" }
-          & $exe --smoke-open "$PWD/ci/open300.txt" 300
-          $c = $LASTEXITCODE
-          "open300 exit=$c" | Add-Content ci/gates.log
-          if ($c -ne 0) { throw "open300 gate failed" }
+          $p = Start-Process -FilePath $exe -ArgumentList '--self-test-store', "$PWD/ci/store.txt" -Wait -PassThru -NoNewWindow
+          "store exit=$($p.ExitCode)" | Add-Content ci/gates.log
+          if ($p.ExitCode -ne 0) { throw "store gate failed" }
+          $p = Start-Process -FilePath $exe -ArgumentList '--smoke-open', "$PWD/ci/open12.txt" -Wait -PassThru -NoNewWindow
+          "open12 exit=$($p.ExitCode)" | Add-Content ci/gates.log
+          if ($p.ExitCode -ne 0) { throw "open12 gate failed" }
+          $p = Start-Process -FilePath $exe -ArgumentList '--smoke-open', "$PWD/ci/open300.txt", '300' -Wait -PassThru -NoNewWindow
+          "open300 exit=$($p.ExitCode)" | Add-Content ci/gates.log
+          if ($p.ExitCode -ne 0) { throw "open300 gate failed" }
+          $a = (Get-Content "$PWD/ci/open12.txt" -Raw)
+          $b = (Get-Content "$PWD/ci/open300.txt" -Raw)
+          "body12=$($a.Replace([char]13,[char]32).Replace([char]10,[char]124))" | Add-Content ci/gates.log
+          "body300=$($b.Replace([char]13,[char]32).Replace([char]10,[char]124))" | Add-Content ci/gates.log
+          if ($a -notmatch 'PASS' -or $a -notmatch 'LoadedPages=12') { throw "open12 content failed" }
+          if ($b -notmatch 'PASS' -or $b -notmatch 'Mode=window') { throw "open300 content failed" }
 
       - name: Upload logs
         if: always()
