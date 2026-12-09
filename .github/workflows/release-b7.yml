@@ -1,0 +1,114 @@
+name: release-b7
+
+on:
+  push:
+    paths: ['.github/workflows/release-b7.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: logrepo
+
+      - name: Fetch source
+        run: |
+          git init source
+          cd source
+          git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF
+          git fetch --depth 1 origin 9cc0bde805da5db15ab473f7c32b1a2f203a6793
+          git checkout FETCH_HEAD
+          cd ..
+
+      - name: Deps
+        run: |
+          New-Item -ItemType Directory -Force source/SCHOOL_PDF/Resources/Fonts | Out-Null
+          New-Item -ItemType Directory -Force source/SCHOOL_PDF/Resources/Ocr | Out-Null
+          Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf" -OutFile "source/SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf"
+          Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata" -OutFile "source/SCHOOL_PDF/Resources/Ocr/eng.traineddata"
+          Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/chi_sim.traineddata" -OutFile "source/SCHOOL_PDF/Resources/Ocr/chi_sim.traineddata"
+          function Check($p, $h) {
+            $a = (Get-FileHash $p -Algorithm SHA256).Hash.ToLower()
+            if ($a -ne $h) { throw "hash mismatch $p $a" }
+          }
+          Check "source/SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf" "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b"
+          Check "source/SCHOOL_PDF/Resources/Ocr/eng.traineddata" "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+          Check "source/SCHOOL_PDF/Resources/Ocr/chi_sim.traineddata" "a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730"
+
+      - name: SDK
+        run: |
+          Invoke-WebRequest -UseBasicParsing https://dot.net/v1/dotnet-install.ps1 -OutFile dotnet-install.ps1
+          ./dotnet-install.ps1 -Channel 10.0
+          "$env:USERPROFILE\.dotnet" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: Build
+        run: |
+          dotnet publish source/SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained true -p:Version=1.1.2 -p:InformationalVersion=1.1.2-beta.7 2>&1 | Tee-Object build.log
+          if ($LASTEXITCODE -ne 0) { throw "publish failed" }
+
+      - name: Gates
+        run: |
+          New-Item -ItemType Directory -Force ci | Out-Null
+          $exe = "source/SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe"
+          "exe=$exe" | Set-Content ci/gates.log
+          & $exe --self-test-store "$PWD/ci/store.txt"
+          $c = $LASTEXITCODE
+          "store exit=$c" | Add-Content ci/gates.log
+          if ($c -ne 0) { throw "store gate failed" }
+          & $exe --smoke-open "$PWD/ci/open12.txt"
+          $c = $LASTEXITCODE
+          "open12 exit=$c" | Add-Content ci/gates.log
+          if ($c -ne 0) { throw "open12 gate failed" }
+          & $exe --smoke-open "$PWD/ci/open300.txt" 300
+          $c = $LASTEXITCODE
+          "open300 exit=$c" | Add-Content ci/gates.log
+          if ($c -ne 0) { throw "open300 gate failed" }
+
+      - name: Upload logs
+        if: always()
+        run: |
+          if (!(Test-Path logrepo/ci)) { New-Item -ItemType Directory logrepo/ci | Out-Null }
+          Copy-Item build.log logrepo/ci/build.log -ErrorAction SilentlyContinue
+          Copy-Item ci/gates.log, ci/store.txt, ci/open12.txt, ci/open300.txt logrepo/ci/ -ErrorAction SilentlyContinue
+          cd logrepo
+          git config user.name ci
+          git config user.email ci@local
+          git add ci
+          git commit -m "ci: 1.1.2-beta.7 gates" --allow-empty
+          git push
+
+      - name: Notes
+        run: |
+          $lines = @(
+            "**1.1.2-beta.7（板中板与希沃对齐）**",
+            "",
+            "新增功能与优化",
+            "【板中板】底栏改为希沃白板同款：三段白色圆角浮条、纯图标按钮（去掉中文标签）、选中工具绿色实底白图标、右端九点拖动柄。",
+            "【板中板】工具顺序按希沃重排：选择、笔、橡皮、图形、撤销、重做；手势与画布移到末尾。",
+            "【板中板】右下角改为「白板 | ‹ 1/1 +」紧凑条。",
+            "",
+            "Bug 修复",
+            "【板中板】页码显示改为 1/1 紧凑格式。"
+          )
+          Set-Content -Path ci/notes.md -Value $lines -Encoding utf8
+
+      - name: Installer
+        run: |
+          choco install innosetup -y --no-progress
+          cd source/SCHOOL_PDF
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArch=x64 /DUseEnglishOnly=1 /DMyAppVersion=1.1.2 /DMyBuildLabel=-beta.7 installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "iscc failed" }
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v1.1.2-beta.7 "source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe" --repo me13354091017/SCHOOL_TOOLS_PDF_TEST --title "1.1.2-beta.7" --notes-file ci/notes.md --prerelease
