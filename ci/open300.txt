@@ -1,8 +1,8 @@
 OPEN-READY
 Mode=window
 Pages=300
-LoadedPages=18
+LoadedPages=16
 ProgressText=正在打开
-WaitedMs=500
-Title=stp-smoke-95d35c5f40404cad8730cc017ab48619 - SCHOOL_TOOLS_PDF
+WaitedMs=400
+Title=stp-smoke-905fd0c4361c4ad5ab0c553733d1a952 - SCHOOL_TOOLS_PDF
 PASS
