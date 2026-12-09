@@ -1,2 +1,6 @@
 exe=source/SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe
-store exit=
+store exit=0
+open12 exit=0
+open300 exit=0
+body12=OPEN-READY |Mode=full |Pages=12 |LoadedPages=12 |ProgressText=正在打开 |WaitedMs=300 |Title=stp-smoke-2edf75c3928a463a9280c5a0c8153b3d - SCHOOL_TOOLS_PDF |PASS |
+body300=OPEN-READY |Mode=window |Pages=300 |LoadedPages=18 |ProgressText=正在打开 |WaitedMs=500 |Title=stp-smoke-95d35c5f40404cad8730cc017ab48619 - SCHOOL_TOOLS_PDF |PASS |
