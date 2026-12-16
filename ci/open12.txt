@@ -4,5 +4,5 @@ Pages=12
 LoadedPages=12
 ProgressText=正在打开
 WaitedMs=300
-Title=stp-smoke-98d72f9379df49aca5b4abdddd468dc2 - SCHOOL_TOOLS_PDF
+Title=stp-smoke-3e3bba2ba9b049e58d37f567e5b908a1 - SCHOOL_TOOLS_PDF
 PASS
