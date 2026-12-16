@@ -127,7 +127,7 @@ jobs:
           gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "SCHOOL_TOOLS_PDF $tag" --notes-file $notes --prerelease
 
       - name: Push logs
-        if: always
+        if: always()
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
