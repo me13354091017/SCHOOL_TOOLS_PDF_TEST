@@ -1,7 +1,7 @@
 ExeExists=True
-self-test-store exited=True code=0 ms=1250
+self-test-store exited=True code=0 ms=1301
 --- store report ---
-侧车自检开始 2026-12-16 08:56:32
+侧车自检开始 2026-12-16 09:03:06
 ── 用例 1：保存 → 关闭 → 重开 → 逐项比对
   ✓ 侧车路径为 文档名.uink
   ✓ TryOpen 返回非空
@@ -55,7 +55,7 @@ self-test-store exited=True code=0 ms=1250
   ✓ 过期文件被删除
   ✓ 未过期文件保留
 ── 用例 8：保存 / 重开耗时（50 页 × 60 笔）
-   编码 50 页 35ms，落盘 2ms，文件 1334KB
+   编码 50 页 24ms，落盘 2ms，文件 1334KB
   ✓ 编码后仍能从页段回读 50 页
   ✓ 50 页全部读回
    重开+解析 16ms
@@ -66,62 +66,40 @@ self-test-store exited=True code=0 ms=1250
   ✓ 改名后仍读到墨迹
   ✓ 侧车已改名为新文档名
   ✓ 旧名侧车已不在
-侧车自检结束：通过 52 / 失败 0，耗时 392ms
-smoke-open-12 exited=False code=-1 ms=45007
-smoke-ui exited=False code=-1 ms=20019
+侧车自检结束：通过 52 / 失败 0，耗时 344ms
+smoke-open-12 exited=True code=0 ms=3266
+--- open12 report ---
+OPEN-READY
+Mode=full
+Pages=12
+LoadedPages=12
+ProgressText=正在打开
+WaitedMs=300
+Title=stp-smoke-669e680edb0a4b21af64281acf74fda1 - SCHOOL_TOOLS_PDF
+PASS
+
+smoke-ui exited=True code=0 ms=4045
+--- smoke-ui report ---
+OK
+IsLoaded=True
+Width=1040
+Height=736
+Title=欢迎 - SCHOOL_TOOLS_PDF
+Pages=0
 --- smoke-ui stage ---
-08:57:18.436 before-create
+09:03:10.609 before-create
+09:03:11.079 after-create
+09:03:11.360 after-show
+09:03:11.360 timer-start
+09:03:14.365 timer-tick
 
 --- localappdata files ---
 C:\Users\runneradmin\AppData\Local\SCHOOL_TOOLS_PDF\Data\error.log
-C:\Users\runneradmin\AppData\Local\SCHOOL_TOOLS_PDF\Data\Ink\d.0eeeeddd04a5e626.uink
-C:\Users\runneradmin\AppData\Local\SCHOOL_TOOLS_PDF\Data\Ink\e.29e551461ad19e0b.db.migrated
+C:\Users\runneradmin\AppData\Local\SCHOOL_TOOLS_PDF\Data\Settings.json
+C:\Users\runneradmin\AppData\Local\SCHOOL_TOOLS_PDF\Data\Ink\d.dd4d246d96aa3f3f.uink
+C:\Users\runneradmin\AppData\Local\SCHOOL_TOOLS_PDF\Data\Ink\e.f2494a909913173d.db.migrated
 C:\Users\runneradmin\AppData\Local\SCHOOL_TOOLS_PDF\Data\Ink\hash-cache.json
 --- error.log ---
-[2026-12-16 08:56:35.060] DispatcherUnhandledException
-System.Windows.Markup.XamlParseException: Provide value on 'System.Windows.Baml2006.TypeConverterMarkupExtension' threw an exception.
- ---> System.FormatException: Design is not a valid value for Icon.
- ---> System.ArgumentException: Requested value 'Design' was not found.
-   at System.Enum.TryParseByName[TStorage](RuntimeType enumType, ReadOnlySpan`1 value, Boolean ignoreCase, Boolean throwOnFailure, TStorage& result)
-   at System.Enum.TryParseByValueOrName[TUnderlying,TStorage](RuntimeType enumType, ReadOnlySpan`1 value, Boolean ignoreCase, Boolean throwOnFailure, TUnderlying& result)
-   at System.Enum.TryParse(Type enumType, ReadOnlySpan`1 value, Boolean ignoreCase, Boolean throwOnFailure, Object& result)
-   at System.Enum.Parse(Type enumType, String value, Boolean ignoreCase)
-   at System.ComponentModel.EnumConverter.ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, Object value)
-   --- End of inner exception stack trace ---
-   at System.ComponentModel.EnumConverter.ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, Object value)
-   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.CallProvideValue(MarkupExtension me, IServiceProvider serviceProvider)
-   --- End of inner exception stack trace ---
-   at System.Windows.Markup.XamlReader.RewrapException(Exception e, IXamlLineInfo lineInfo, Uri baseUri)
-   at System.Windows.Markup.WpfXamlLoader.Load(XamlReader xamlReader, IXamlObjectWriterFactory writerFactory, Boolean skipJournaledProperties, Object rootObject, XamlObjectWriterSettings settings, Uri baseUri)
-   at System.Windows.Markup.WpfXamlLoader.LoadBaml(XamlReader xamlReader, Boolean skipJournaledProperties, Object rootObject, XamlAccessLevel accessLevel, Uri baseUri)
-   at System.Windows.Markup.XamlReader.LoadBaml(Stream stream, ParserContext parserContext, Object parent, Boolean closeStream)
-   at System.Windows.Application.LoadComponent(Object component, Uri resourceLocator)
-   at SchoolPdf.MainWindow..ctor() in D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\MainWindow.xaml.cs:line 107
-   at SchoolPdf.App.OnStartup(StartupEventArgs e) in D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\App.xaml.cs:line 193
-   at System.Windows.Application.<.ctor>b__1_0(Object unused)
-   at System.Windows.Threading.ExceptionWrapper.InternalRealCall(Delegate callback, Object args, Int32 numArgs)
-   at System.Windows.Threading.ExceptionWrapper.TryCatchWhen(Object source, Delegate callback, Object args, Int32 numArgs, Delegate catchHandler)
---------------------------------------------------------------------------------[2026-12-16 08:57:18.789] DispatcherUnhandledException
-System.Windows.Markup.XamlParseException: Provide value on 'System.Windows.Baml2006.TypeConverterMarkupExtension' threw an exception.
- ---> System.FormatException: Design is not a valid value for Icon.
- ---> System.ArgumentException: Requested value 'Design' was not found.
-   at System.Enum.TryParseByName[TStorage](RuntimeType enumType, ReadOnlySpan`1 value, Boolean ignoreCase, Boolean throwOnFailure, TStorage& result)
-   at System.Enum.TryParseByValueOrName[TUnderlying,TStorage](RuntimeType enumType, ReadOnlySpan`1 value, Boolean ignoreCase, Boolean throwOnFailure, TUnderlying& result)
-   at System.Enum.TryParse(Type enumType, ReadOnlySpan`1 value, Boolean ignoreCase, Boolean throwOnFailure, Object& result)
-   at System.Enum.Parse(Type enumType, String value, Boolean ignoreCase)
-   at System.ComponentModel.EnumConverter.ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, Object value)
-   --- End of inner exception stack trace ---
-   at System.ComponentModel.EnumConverter.ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, Object value)
-   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.CallProvideValue(MarkupExtension me, IServiceProvider serviceProvider)
-   --- End of inner exception stack trace ---
-   at System.Windows.Markup.XamlReader.RewrapException(Exception e, IXamlLineInfo lineInfo, Uri baseUri)
-   at System.Windows.Markup.WpfXamlLoader.Load(XamlReader xamlReader, IXamlObjectWriterFactory writerFactory, Boolean skipJournaledProperties, Object rootObject, XamlObjectWriterSettings settings, Uri baseUri)
-   at System.Windows.Markup.WpfXamlLoader.LoadBaml(XamlReader xamlReader, Boolean skipJournaledProperties, Object rootObject, XamlAccessLevel accessLevel, Uri baseUri)
-   at System.Windows.Markup.XamlReader.LoadBaml(Stream stream, ParserContext parserContext, Object parent, Boolean closeStream)
-   at System.Windows.Application.LoadComponent(Object component, Uri resourceLocator)
-   at SchoolPdf.MainWindow..ctor() in D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\MainWindow.xaml.cs:line 107
-   at SchoolPdf.App.OnStartup(StartupEventArgs e) in D:\a\SCHOOL_TOOLS_PDF_TEST\SCHOOL_TOOLS_PDF_TEST\source\SCHOOL_PDF\App.xaml.cs:line 193
-   at System.Windows.Application.<.ctor>b__1_0(Object unused)
-   at System.Windows.Threading.ExceptionWrapper.InternalRealCall(Delegate callback, Object args, Int32 numArgs)
-   at System.Windows.Threading.ExceptionWrapper.TryCatchWhen(Object source, Delegate callback, Object args, Int32 numArgs, Delegate catchHandler)
+[2026-12-16 09:03:10.026] 页面画布补登记：新增=2 画布=2 文档笔画=0
 --------------------------------------------------------------------------------
+
