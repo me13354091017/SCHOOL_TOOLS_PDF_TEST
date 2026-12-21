@@ -1,0 +1,45 @@
+name: Fix 1.2.2-beta.1 notes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fix-notes-1.2.2-beta1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    if: "github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'fix release notes format beta.1')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update release body
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          # SCHOOL_TOOLS_PDF 1.2.2-beta.1
+
+          ## 新增功能与优化
+
+          - 【UInk】实现 UInk 1.1 Inkeys 附加级读取：支持圆形、矩形、方形及跟随方向橡皮，按对象流顺序擦除已有 Ink 与 Shape，不影响 Media。
+          - 【UInk】支持 Clear 区间与逐组撤回：正确清空当前 Canvas，保留 Clear 前后历史，打开后可通过撤销/重做逐步恢复。
+          - 【UInk】新增 Inkeys 兼容导出：保存含橡皮或 Clear 的文件时默认另存为烘焙后的兼容 UInk，擦除后的笔迹与图形保持当前画面，生成新的 Header GUID。
+          - 【UInk】应用内能力说明更新为 UInk 1.1 核心级 + Inkeys 附加级（含兼容导出）。
+
+          ## Bug 修复
+
+          - 【UInk】修复打开含 Erase / Clear 的 UInk 1.1 文件时橡皮与清空区间被忽略、无法显示最终画面和恢复历史状态的问题。
+          - 【UInk】修复无效 Clear（撤回组编号冲突或字段错误）导致打开异常的问题，改为按规范忽略并提示另存。
+
+          ---
+
+          - 应用版本：1.2.2
+          - 测试构建：beta.1
+          - 安装包：SCHOOL_TOOLS_PDF_x64_setup.exe（113930595 字节）
+          - SHA256：865cef7aba349f72f8632367e05c208c57ebebeb10e948cfee68f731e6671dcc
+          EOF
+          gh release edit v1.2.2-beta.1 --repo "$GITHUB_REPOSITORY" --notes-file notes.md
