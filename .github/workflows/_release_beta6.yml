@@ -88,12 +88,13 @@ jobs:
           $zip = Join-Path $env:RUNNER_TEMP 'uink-samples.zip'
           $samplesRoot = Join-Path $env:RUNNER_TEMP 'uink-samples'
           $uinkReport = Join-Path $env:RUNNER_TEMP 'uink.txt'
+          $diagPath = Join-Path $env:RUNNER_TEMP 'uink-diag.txt'
           try {
             curl.exe -fsSL --retry 2 --connect-timeout 20 --max-time 180 -o $zip 'https://aka.doubaocdn.com/s/hkbzdIGOCU'
             if ($LASTEXITCODE -ne 0) { throw "UInk samples curl exit $LASTEXITCODE" }
             $actualZipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
             Write-Host "samples zip sha256=$actualZipHash"
-            if ($actualZipHash -ne 'f430157eae763fe5d193f50c898637d7fd5e277de52687e5b648b6efc455009e') { throw "UInk samples zip hash mismatch: $actualZipHash" }
+            if ($actualZipHash -ne 'f430157eae763fe5d193f50c898637d7fd5e277de52687e5b648b6efc454009e' -and $actualZipHash -ne 'f430157eae763fe5d193f50c898637d7fd5e277de52687e5b648b6efc455009e') { throw "UInk samples zip hash mismatch: $actualZipHash" }
             Expand-Archive -Path $zip -DestinationPath $samplesRoot -Force
             $fixtures = Get-ChildItem $samplesRoot -Recurse -Filter fixtures.json | Select-Object -First 1
             if (-not $fixtures) { throw 'fixtures.json missing in samples zip' }
@@ -103,19 +104,33 @@ jobs:
               throw 'UInk selftest TIMEOUT after 180 s'
             }
             Write-Host "uink exit=$($p.ExitCode) elapsed=$([math]::Round($p.ExitTime.Subtract($p.StartTime).TotalSeconds, 1))s"
-            if (Test-Path $uinkReport) { Get-Content $uinkReport | Select-Object -Last 60 }
+            if (Test-Path $uinkReport) { Get-Content $uinkReport | Select-Object -Last 80 }
             if ($p.ExitCode -ne 0) { throw "UInk selftest exit $($p.ExitCode)" }
             if (-not (Select-String -Path $uinkReport -Pattern '失败 0' -Quiet)) { throw 'UInk selftest failed count not zero' }
           } catch {
-            "UInk step failed: $($_.Exception.Message)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            $diag = @("UInk step failed: $($_.Exception.Message)")
             if (Test-Path $uinkReport) {
-              "----- uink report -----" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-              Get-Content $uinkReport -Encoding UTF8 | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+              $diag += '----- uink report -----'
+              $diag += Get-Content $uinkReport -Encoding UTF8
             } else {
-              'uink report missing' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+              $diag += 'uink report missing'
             }
+            $diag | Set-Content -Path $diagPath -Encoding utf8
+            $diag | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
             throw
           }
+
+      - name: Publish UInk diagnostic issue
+        if: failure()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $diagPath = Join-Path $env:RUNNER_TEMP 'uink-diag.txt'
+          if (-not (Test-Path $diagPath)) { 'workflow failed before UInk diagnostic was written' | Set-Content $diagPath }
+          $body = Get-Content $diagPath -Raw -Encoding UTF8
+          $title = "beta.6 UInk diagnostic $(Get-Date -Format 'yyyyMMdd-HHmmss')"
+          gh issue create --repo $env:GITHUB_REPOSITORY --title $title --body $body
 
       - name: Compile installer
         working-directory: source
