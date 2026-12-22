@@ -94,7 +94,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "UInk samples curl exit $LASTEXITCODE" }
             $actualZipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
             Write-Host "samples zip sha256=$actualZipHash"
-            if ($actualZipHash -ne 'f430157eae763fe5d193f50c898637d7fd5e277de52687e5b648b6efc454009e' -and $actualZipHash -ne 'f430157eae763fe5d193f50c898637d7fd5e277de52687e5b648b6efc455009e') { throw "UInk samples zip hash mismatch: $actualZipHash" }
+            if ($actualZipHash -ne 'f430157eae763fe5d193f50c898637d7fd5e277de52687e5b648b6efc455009e') { throw "UInk samples zip hash mismatch: $actualZipHash" }
             Expand-Archive -Path $zip -DestinationPath $samplesRoot -Force
             $fixtures = Get-ChildItem $samplesRoot -Recurse -Filter fixtures.json | Select-Object -First 1
             if (-not $fixtures) { throw 'fixtures.json missing in samples zip' }
@@ -116,21 +116,26 @@ jobs:
               $diag += 'uink report missing'
             }
             $diag | Set-Content -Path $diagPath -Encoding utf8
-            $diag | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
             throw
           }
 
-      - name: Publish UInk diagnostic issue
+      - name: Commit UInk diagnostic file
         if: failure()
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          $ErrorActionPreference = 'Stop'
           $diagPath = Join-Path $env:RUNNER_TEMP 'uink-diag.txt'
-          if (-not (Test-Path $diagPath)) { 'workflow failed before UInk diagnostic was written' | Set-Content $diagPath }
-          $body = Get-Content $diagPath -Raw -Encoding UTF8
-          $title = "beta.6 UInk diagnostic $(Get-Date -Format 'yyyyMMdd-HHmmss')"
-          gh issue create --repo $env:GITHUB_REPOSITORY --title $title --body $body
+          if (-not (Test-Path $diagPath)) { 'workflow failed before UInk diagnostic was written' | Set-Content $diagPath -Encoding utf8 }
+          git clone --depth 1 --branch main "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git" diag-repo
+          Copy-Item $diagPath 'diag-repo/uink-diag-beta6.txt' -Force
+          Set-Location diag-repo
+          git config user.name 'me13354091017'
+          git config user.email '13354091017@163.com'
+          git add uink-diag-beta6.txt
+          git commit -m 'chore: record beta.6 UInk diagnostic' --author='me13354091017 <13354091017@163.com>'
+          git push origin main
 
       - name: Compile installer
         working-directory: source
