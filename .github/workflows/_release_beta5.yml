@@ -100,9 +100,26 @@ jobs:
             throw 'UInk selftest TIMEOUT after 180 s'
           }
           Write-Host "uink exit=$($p.ExitCode) elapsed=$([math]::Round($p.ExitTime.Subtract($p.StartTime).TotalSeconds, 1))s"
-          if (Test-Path $uinkReport) { Get-Content $uinkReport | Select-Object -Last 10 }
+          if (Test-Path $uinkReport) { Get-Content $uinkReport | Select-Object -Last 20 }
           if ($p.ExitCode -ne 0) { throw "UInk selftest exit $($p.ExitCode)" }
           if (-not (Select-String -Path $uinkReport -Pattern '失败 0' -Quiet)) { throw 'UInk selftest failed count not zero' }
+
+      - name: Capture failure diagnostics
+        if: failure()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" testrepo
+          cd testrepo
+          git config user.name 'me13354091017'
+          git config user.email '13354091017@163.com'
+          for f in uink.txt store.txt open12.txt open300.txt; do if [ -f "$RUNNER_TEMP/$f" ]; then cp "$RUNNER_TEMP/$f" "$f"; fi; done
+          { echo "RUNNER_TEMP=$RUNNER_TEMP"; find "$RUNNER_TEMP" -maxdepth 2 -type f -printf '%p %s\n' | head -50; } > diag.txt || true
+          git add -A
+          git commit -m 'ci: capture beta5 diagnostics' || true
+          git push origin HEAD:main
 
       - name: Compile installer
         working-directory: source
