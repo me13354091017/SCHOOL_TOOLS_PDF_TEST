@@ -87,22 +87,35 @@ jobs:
           $exe = Join-Path $PWD 'source/SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
           $zip = Join-Path $env:RUNNER_TEMP 'uink-samples.zip'
           $samplesRoot = Join-Path $env:RUNNER_TEMP 'uink-samples'
-          curl.exe -fsSL --retry 2 --connect-timeout 20 --max-time 180 -o $zip 'https://aka.doubaocdn.com/s/hkbzdIGOCU'
-          if ($LASTEXITCODE -ne 0) { throw "UInk samples curl exit $LASTEXITCODE" }
-          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -ne 'f430157eae763fe5d193f50c898637d7fd5e277de52687e5b648b6efc455009e') { throw 'UInk samples zip hash mismatch' }
-          Expand-Archive -Path $zip -DestinationPath $samplesRoot -Force
-          $fixtures = Get-ChildItem $samplesRoot -Recurse -Filter fixtures.json | Select-Object -First 1
-          if (-not $fixtures) { throw 'fixtures.json missing in samples zip' }
           $uinkReport = Join-Path $env:RUNNER_TEMP 'uink.txt'
-          $p = Start-Process -FilePath $exe -ArgumentList @('--self-test-uink', $fixtures.DirectoryName, $uinkReport) -PassThru -WindowStyle Hidden
-          if (-not $p.WaitForExit(180000)) {
-            try { $p.Kill($true) } catch {}
-            throw 'UInk selftest TIMEOUT after 180 s'
+          try {
+            curl.exe -fsSL --retry 2 --connect-timeout 20 --max-time 180 -o $zip 'https://aka.doubaocdn.com/s/hkbzdIGOCU'
+            if ($LASTEXITCODE -ne 0) { throw "UInk samples curl exit $LASTEXITCODE" }
+            $actualZipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+            Write-Host "samples zip sha256=$actualZipHash"
+            if ($actualZipHash -ne 'f430157eae763fe5d193f50c898637d7fd5e277de52687e5b648b6efc455009e') { throw "UInk samples zip hash mismatch: $actualZipHash" }
+            Expand-Archive -Path $zip -DestinationPath $samplesRoot -Force
+            $fixtures = Get-ChildItem $samplesRoot -Recurse -Filter fixtures.json | Select-Object -First 1
+            if (-not $fixtures) { throw 'fixtures.json missing in samples zip' }
+            $p = Start-Process -FilePath $exe -ArgumentList @('--self-test-uink', $fixtures.DirectoryName, $uinkReport) -PassThru -WindowStyle Hidden
+            if (-not $p.WaitForExit(180000)) {
+              try { $p.Kill($true) } catch {}
+              throw 'UInk selftest TIMEOUT after 180 s'
+            }
+            Write-Host "uink exit=$($p.ExitCode) elapsed=$([math]::Round($p.ExitTime.Subtract($p.StartTime).TotalSeconds, 1))s"
+            if (Test-Path $uinkReport) { Get-Content $uinkReport | Select-Object -Last 60 }
+            if ($p.ExitCode -ne 0) { throw "UInk selftest exit $($p.ExitCode)" }
+            if (-not (Select-String -Path $uinkReport -Pattern '失败 0' -Quiet)) { throw 'UInk selftest failed count not zero' }
+          } catch {
+            "UInk step failed: $($_.Exception.Message)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            if (Test-Path $uinkReport) {
+              "----- uink report -----" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+              Get-Content $uinkReport -Encoding UTF8 | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            } else {
+              'uink report missing' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            }
+            throw
           }
-          Write-Host "uink exit=$($p.ExitCode) elapsed=$([math]::Round($p.ExitTime.Subtract($p.StartTime).TotalSeconds, 1))s"
-          if (Test-Path $uinkReport) { Get-Content $uinkReport | Select-Object -Last 30 }
-          if ($p.ExitCode -ne 0) { throw "UInk selftest exit $($p.ExitCode)" }
-          if (-not (Select-String -Path $uinkReport -Pattern '失败 0' -Quiet)) { throw 'UInk selftest failed count not zero' }
 
       - name: Compile installer
         working-directory: source
