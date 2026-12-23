@@ -1,5 +1,6 @@
 name: Release 1.2.2-beta.8
 
+# rerun 1: UInk sample download timeout retry
 on:
   push:
     branches: [main]
@@ -90,7 +91,8 @@ jobs:
           $uinkReport = Join-Path $env:RUNNER_TEMP 'uink.txt'
           $diagPath = Join-Path $env:RUNNER_TEMP 'uink-diag.txt'
           try {
-            curl.exe -fsSL --retry 2 --connect-timeout 20 --max-time 180 -o $zip 'https://aka.doubaocdn.com/s/hkbzdIGOCU'
+            if (Test-Path $zip) { Remove-Item $zip -Force }
+            curl.exe -fsSL --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 300 -o $zip 'https://aka.doubaocdn.com/s/hkbzdIGOCU'
             if ($LASTEXITCODE -ne 0) { throw "UInk samples curl exit $LASTEXITCODE" }
             $actualZipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
             Write-Host "samples zip sha256=$actualZipHash"
