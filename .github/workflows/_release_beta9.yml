@@ -1,0 +1,172 @@
+name: Release 1.2.2-beta.9
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/_release_beta9.yml'
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Prepare source
+        shell: bash
+        run: |
+          set -e
+          git init source
+          cd source
+          git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
+          git fetch --depth 1 origin main
+          git checkout --detach FETCH_HEAD
+          git log --oneline -1
+
+      - name: Download font and ocr models
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Fonts' | Out-Null
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Ocr' | Out-Null
+          $font = 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf'
+          curl.exe -fsSL --retry 2 --connect-timeout 20 --max-time 180 -o $font 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf'
+          if ($LASTEXITCODE -ne 0) { throw 'font download failed' }
+          if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw 'font hash mismatch' }
+          $models = @{
+            'eng.traineddata' = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'
+            'chi_sim.traineddata' = 'a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730'
+          }
+          foreach ($name in $models.Keys) {
+            $dest = "SCHOOL_PDF/Resources/Ocr/$name"
+            curl.exe -fsSL --retry 2 --connect-timeout 20 --max-time 180 -o $dest "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name"
+            if ($LASTEXITCODE -ne 0) { throw "$name download failed" }
+            if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$name]) { throw "$name hash mismatch" }
+          }
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Publish win-x64 (self-contained)
+        working-directory: source
+        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained true -p:Version=1.2.2 -p:AssemblyVersion=1.2.2.0 -p:FileVersion=1.2.2.0 -p:InformationalVersion=1.2.2-beta.9
+
+      - name: Smoke gates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path $PWD 'source/SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
+          if (-not (Test-Path $exe)) { throw "exe missing: $exe" }
+          function Run-WithTimeout([string]$name, [string[]]$arguments, [int]$timeoutSec) {
+            $p = Start-Process -FilePath $exe -ArgumentList $arguments -PassThru -WindowStyle Hidden
+            if (-not $p.WaitForExit($timeoutSec * 1000)) {
+              try { $p.Kill($true) } catch {}
+              throw "$name TIMEOUT after $timeoutSec s"
+            }
+            Write-Host "$name exit=$($p.ExitCode) elapsed=$([math]::Round($p.ExitTime.Subtract($p.StartTime).TotalSeconds, 1))s"
+            if ($p.ExitCode -ne 0) { Get-Content $arguments[1] -ErrorAction SilentlyContinue; throw "$name exit $($p.ExitCode)" }
+          }
+          Run-WithTimeout 'store' @('--self-test-store', (Join-Path $env:RUNNER_TEMP 'store.txt')) 120
+          Run-WithTimeout 'open12' @('--smoke-open', (Join-Path $env:RUNNER_TEMP 'open12.txt')) 120
+          Run-WithTimeout 'open300' @('--smoke-open', (Join-Path $env:RUNNER_TEMP 'open300.txt'), '300') 120
+          Run-WithTimeout 'ppt' @('--self-test-ppt', (Join-Path $env:RUNNER_TEMP 'ppt.txt')) 120
+          $storeReport = Get-Content (Join-Path $env:RUNNER_TEMP 'store.txt') -Raw -Encoding UTF8
+          if ($storeReport -notmatch '失败 0') { throw 'store selftest failed count not zero' }
+          $pptReport = Get-Content (Join-Path $env:RUNNER_TEMP 'ppt.txt') -Raw -Encoding UTF8
+          Write-Host $pptReport
+          if ($pptReport -notmatch '失败 0') { throw 'ppt selftest failed count not zero' }
+
+      - name: UInk samples self test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path $PWD 'source/SCHOOL_PDF/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/SCHOOL_TOOLS_PDF.exe'
+          $zip = Join-Path $env:RUNNER_TEMP 'uink-samples.zip'
+          $samplesRoot = Join-Path $env:RUNNER_TEMP 'uink-samples'
+          $uinkReport = Join-Path $env:RUNNER_TEMP 'uink.txt'
+          $diagPath = Join-Path $env:RUNNER_TEMP 'uink-diag.txt'
+          try {
+            if (Test-Path $zip) { Remove-Item $zip -Force }
+            curl.exe -fsSL --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 300 -o $zip 'https://aka.doubaocdn.com/s/hkbzdIGOCU'
+            if ($LASTEXITCODE -ne 0) { throw "UInk samples curl exit $LASTEXITCODE" }
+            $actualZipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+            Write-Host "samples zip sha256=$actualZipHash"
+            if ($actualZipHash -ne 'f430157eae763fe5d193f50c898637d7fd5e277de52687e5b648b6efc455009e') { throw "UInk samples zip hash mismatch: $actualZipHash" }
+            Expand-Archive -Path $zip -DestinationPath $samplesRoot -Force
+            $fixtures = Get-ChildItem $samplesRoot -Recurse -Filter fixtures.json | Select-Object -First 1
+            if (-not $fixtures) { throw 'fixtures.json missing in samples zip' }
+            $p = Start-Process -FilePath $exe -ArgumentList @('--self-test-uink', $fixtures.DirectoryName, $uinkReport) -PassThru -WindowStyle Hidden
+            if (-not $p.WaitForExit(180000)) {
+              try { $p.Kill($true) } catch {}
+              throw 'UInk selftest TIMEOUT after 180 s'
+            }
+            Write-Host "uink exit=$($p.ExitCode) elapsed=$([math]::Round($p.ExitTime.Subtract($p.StartTime).TotalSeconds, 1))s"
+            if (Test-Path $uinkReport) { Get-Content $uinkReport | Select-Object -Last 80 }
+            if ($p.ExitCode -ne 0) { throw "UInk selftest exit $($p.ExitCode)" }
+            if (-not (Select-String -Path $uinkReport -Pattern '失败 0' -Quiet)) { throw 'UInk selftest failed count not zero' }
+          } catch {
+            $diag = @("UInk step failed: $($_.Exception.Message)")
+            if (Test-Path $uinkReport) {
+              $diag += '----- uink report -----'
+              $diag += Get-Content $uinkReport -Encoding UTF8
+            } else {
+              $diag += 'uink report missing'
+            }
+            $diag | Set-Content -Path $diagPath -Encoding utf8
+            throw
+          }
+
+      - name: Commit UInk diagnostic file
+        if: failure()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $diagPath = Join-Path $env:RUNNER_TEMP 'uink-diag.txt'
+          if (-not (Test-Path $diagPath)) { 'workflow failed before UInk diagnostic was written' | Set-Content $diagPath -Encoding utf8 }
+          git clone --depth 1 --branch main "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git" diag-repo
+          Copy-Item $diagPath 'diag-repo/uink-diag-beta9.txt' -Force
+          Set-Location diag-repo
+          git config user.name 'me13354091017'
+          git config user.email '13354091017@163.com'
+          git add uink-diag-beta9.txt
+          git commit -m 'chore: record beta.9 diagnostic' --author='me13354091017 <13354091017@163.com>'
+          git push origin main
+
+      - name: Compile installer
+        working-directory: source
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArch=x64 /DUseEnglishOnly=1 /DMyAppVersion=1.2.2 /DMyBuildLabel=-beta.9 SCHOOL_PDF\installer.iss'
+
+      - name: Release 1.2.2-beta.9
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = 'v1.2.2-beta.9'
+          $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
+          if (-not (Test-Path $asset)) { throw "asset missing: $asset" }
+          $hash = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLower()
+          $size = (Get-Item $asset).Length
+          Write-Host "asset size=$size sha256=$hash"
+          $notes = Join-Path $env:RUNNER_TEMP 'notes.md'
+          $baseNotes = Get-Content 'source/.github/release-notes-1.2.2-beta.9.md' -Raw -Encoding UTF8
+          $lines = @(
+            $baseNotes.TrimEnd(),
+            ('- 安装包大小：{0} 字节' -f $size),
+            ('- SHA256：{0}' -f $hash)
+          )
+          $lines | Set-Content -Path $notes -Encoding UTF8
+          gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
+          if ($LASTEXITCODE -eq 0) { Start-Sleep -Seconds 2 }
+          gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "SCHOOL_TOOLS_PDF $tag" --notes-file $notes --prerelease
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json tagName,isDraft,isPrerelease,url
