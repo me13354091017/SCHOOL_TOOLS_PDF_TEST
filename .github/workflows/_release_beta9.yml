@@ -74,15 +74,26 @@ jobs:
             Write-Host "$name exit=$($p.ExitCode) elapsed=$([math]::Round($p.ExitTime.Subtract($p.StartTime).TotalSeconds, 1))s"
             if ($p.ExitCode -ne 0) { Get-Content $arguments[1] -ErrorAction SilentlyContinue; throw "$name exit $($p.ExitCode)" }
           }
-          Run-WithTimeout 'store' @('--self-test-store', (Join-Path $env:RUNNER_TEMP 'store.txt')) 120
-          Run-WithTimeout 'open12' @('--smoke-open', (Join-Path $env:RUNNER_TEMP 'open12.txt')) 120
-          Run-WithTimeout 'open300' @('--smoke-open', (Join-Path $env:RUNNER_TEMP 'open300.txt'), '300') 120
-          Run-WithTimeout 'ppt' @('--self-test-ppt', (Join-Path $env:RUNNER_TEMP 'ppt.txt')) 120
-          $storeReport = Get-Content (Join-Path $env:RUNNER_TEMP 'store.txt') -Raw -Encoding UTF8
-          if ($storeReport -notmatch '失败 0') { throw 'store selftest failed count not zero' }
-          $pptReport = Get-Content (Join-Path $env:RUNNER_TEMP 'ppt.txt') -Raw -Encoding UTF8
-          Write-Host $pptReport
-          if ($pptReport -notmatch '失败 0') { throw 'ppt selftest failed count not zero' }
+          try {
+            Run-WithTimeout 'store' @('--self-test-store', (Join-Path $env:RUNNER_TEMP 'store.txt')) 120
+            Run-WithTimeout 'open12' @('--smoke-open', (Join-Path $env:RUNNER_TEMP 'open12.txt')) 120
+            Run-WithTimeout 'open300' @('--smoke-open', (Join-Path $env:RUNNER_TEMP 'open300.txt'), '300') 120
+            Run-WithTimeout 'ppt' @('--self-test-ppt', (Join-Path $env:RUNNER_TEMP 'ppt.txt')) 120
+            $storeReport = Get-Content (Join-Path $env:RUNNER_TEMP 'store.txt') -Raw -Encoding UTF8
+            if ($storeReport -notmatch '失败 0') { throw 'store selftest failed count not zero' }
+            $pptReport = Get-Content (Join-Path $env:RUNNER_TEMP 'ppt.txt') -Raw -Encoding UTF8
+            Write-Host $pptReport
+            if ($pptReport -notmatch '失败 0') { throw 'ppt selftest failed count not zero' }
+          } catch {
+            $diag = @("Smoke gates failed: $($_.Exception.Message)")
+            foreach ($n in @('store.txt','open12.txt','open300.txt','ppt.txt')) {
+              $path = Join-Path $env:RUNNER_TEMP $n
+              $diag += "----- $n -----"
+              if (Test-Path $path) { $diag += Get-Content $path -Encoding UTF8 } else { $diag += 'missing' }
+            }
+            $diag | Set-Content -Path (Join-Path $env:RUNNER_TEMP 'smoke-diag.txt') -Encoding utf8
+            throw
+          }
 
       - name: UInk samples self test
         shell: pwsh
@@ -124,21 +135,26 @@ jobs:
             throw
           }
 
-      - name: Commit UInk diagnostic file
+      - name: Commit diagnostic files
         if: failure()
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $diagPath = Join-Path $env:RUNNER_TEMP 'uink-diag.txt'
-          if (-not (Test-Path $diagPath)) { 'workflow failed before UInk diagnostic was written' | Set-Content $diagPath -Encoding utf8 }
+          $uinkPath = Join-Path $env:RUNNER_TEMP 'uink-diag.txt'
+          $smokePath = Join-Path $env:RUNNER_TEMP 'smoke-diag.txt'
+          $out = @()
+          if (Test-Path $uinkPath) { $out += Get-Content $uinkPath -Encoding UTF8 }
+          if (Test-Path $smokePath) { $out += Get-Content $smokePath -Encoding UTF8 }
+          if ($out.Count -eq 0) { $out = @('workflow failed before diagnostics were written') }
+          $out | Set-Content 'diag-beta9.txt' -Encoding utf8
           git clone --depth 1 --branch main "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git" diag-repo
-          Copy-Item $diagPath 'diag-repo/uink-diag-beta9.txt' -Force
+          Copy-Item 'diag-beta9.txt' 'diag-repo/diag-beta9.txt' -Force
           Set-Location diag-repo
           git config user.name 'me13354091017'
           git config user.email '13354091017@163.com'
-          git add uink-diag-beta9.txt
+          git add diag-beta9.txt
           git commit -m 'chore: record beta.9 diagnostic' --author='me13354091017 <13354091017@163.com>'
           git push origin main
 
