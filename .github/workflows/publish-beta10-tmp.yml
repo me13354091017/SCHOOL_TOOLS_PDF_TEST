@@ -1,0 +1,81 @@
+name: Publish beta10 temp
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-beta10-tmp.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        shell: bash
+        run: |
+          set -e
+          git init source
+          cd source
+          git remote add origin https://github.com/me13354091017/SCHOOL_TOOLS_PDF.git
+          git fetch --depth 1 origin main
+          git checkout --detach FETCH_HEAD
+
+      - name: Download OCR font and models
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Fonts' | Out-Null
+          New-Item -ItemType Directory -Force -Path 'SCHOOL_PDF/Resources/Ocr' | Out-Null
+          $font = 'SCHOOL_PDF/Resources/Fonts/NotoSansCJKsc-Regular.otf'
+          Invoke-WebRequest -Uri 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf' -OutFile $font -UseBasicParsing
+          if ((Get-FileHash $font -Algorithm SHA256).Hash.ToLower() -ne '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b') { throw 'font hash mismatch' }
+          $models = @{
+            'eng.traineddata' = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'
+            'chi_sim.traineddata' = 'a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730'
+          }
+          foreach ($name in $models.Keys) {
+            $dest = "SCHOOL_PDF/Resources/Ocr/$name"
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -OutFile $dest -UseBasicParsing
+            if ((Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -ne $models[$name]) { throw "$name hash mismatch" }
+          }
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish win-x64
+        working-directory: source
+        run: dotnet publish SCHOOL_PDF/SCHOOL_TOOLS_PDF.csproj -c Release -r win-x64 --self-contained -p:Version=1.2.2 -p:InformationalVersion=1.2.2-beta.10
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Compile installer
+        working-directory: source
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DArch=x64 /DUseEnglishOnly=1 /DMyAppVersion=1.2.2 /DMyBuildLabel=-beta.10 SCHOOL_PDF\installer.iss'
+
+      - name: Publish Pre-release in test repo
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_VERSION: '1.2.2'
+          BUILD_LABEL: 'beta.10'
+          RELEASE_TITLE: 'SCHOOL_TOOLS_PDF'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:APP_VERSION-$env:BUILD_LABEL"
+          $asset = 'source/SCHOOL_PDF/dist/SCHOOL_TOOLS_PDF_x64_setup.exe'
+          if (-not (Test-Path $asset)) { throw "安装包不存在：$asset" }
+          $item = Get-Item $asset
+          $sha = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLower()
+          $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
+          $base = Get-Content 'source/.github/release-notes-1.2.2-beta.10.md' -Raw -Encoding UTF8
+          $notes = $base.TrimEnd() + "`n`n- 应用版本：$env:APP_VERSION`n- 测试构建：$env:BUILD_LABEL`n- 安装包：SCHOOL_TOOLS_PDF_x64_setup.exe`n- 安装包大小：$($item.Length) 字节`n- SHA256：$sha`n"
+          $notes | Set-Content -Path $notesFile -Encoding UTF8
+          gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
+          if ($LASTEXITCODE -eq 0) { Start-Sleep -Seconds 2 }
+          gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "$env:RELEASE_TITLE $tag" --notes-file $notesFile --prerelease
